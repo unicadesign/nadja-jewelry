@@ -1,0 +1,224 @@
+/* ─── HERO ──────────────────────────────── */
+.hero {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 48px 80px 64px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  margin-bottom: 28px;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) 0.3s forwards;
+}
+.hero-eyebrow-dot {
+  width: 4px; height: 4px;
+  background: var(--gold);
+  border-radius: 50%;
+}
+
+.hero-title {
+  font-size: clamp(56px, 6vw, 88px);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  margin-bottom: 32px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) 0.5s forwards;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--gold-deep);
+}
+
+.hero-sub {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 340px;
+  font-weight: 300;
+  margin-bottom: 48px;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) 0.7s forwards;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) 0.85s forwards;
+}
+
+/* ── Hero right panel ────────────── */
+.hero-right {
+  position: relative;
+  overflow: hidden;
+  /* guarantee the panel fills the full grid row height */
+  min-height: 100dvh;
+}
+
+/* liquid gold colour overlay */
+.hero-right::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    135deg,
+    rgba(201, 151, 59, 0.18) 0%,
+    transparent 50%,
+    rgba(168, 117, 48, 0.12) 100%
+  );
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* left-edge cream fade so video blends into the text panel */
+.hero-right::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 120px;
+  background: linear-gradient(to right, var(--cream), transparent);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ── Video — fills panel via absolute inset ── */
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+  /* smooth fade when play/pause triggered by scroll */
+  transition: opacity 0.6s ease;
+}
+.hero-video.paused {
+  opacity: 0.55;
+}
+
+/* ── Scroll-state indicator ─────────── */
+.hero-video-indicator {
+  position: absolute;
+  bottom: 28px;
+  left: 28px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(26, 23, 20, 0.5);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(201, 151, 59, 0.28);
+  border-radius: var(--radius-pill);
+  padding: 8px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  opacity: 0;
+  animation: fadeIn 0.5s ease 1.8s forwards;
+  pointer-events: none;
+}
+
+/* pulsing gold dot */
+.hero-video-indicator-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 0 rgba(201, 151, 59, 0.6);
+  animation: heroPulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+@keyframes heroPulse {
+  0%, 100% { box-shadow: 0 0 0 0   rgba(201,151,59,0.6); }
+  50%       { box-shadow: 0 0 0 5px rgba(201,151,59,0);   }
+}
+
+/* dot goes dim and stops pulsing when paused */
+.hero-video-indicator.paused .hero-video-indicator-dot {
+  background: rgba(232, 201, 122, 0.3);
+  box-shadow: none;
+  animation: none;
+}
+
+.hero-video-indicator-label {
+  line-height: 1;
+}
+
+/* ── Gold drip decoration ────────── */
+.gold-drip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: 2px;
+  height: 0;
+  background: linear-gradient(to bottom, var(--gold-light), transparent);
+  animation: drip 2s cubic-bezier(0.16,1,0.3,1) 1.4s forwards;
+  pointer-events: none;
+}
+@keyframes drip {
+  to { height: 180px; }
+}
+
+/* ── Scroll hint ─────────────────── */
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 40px;
+  right: 48px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeIn 0.6s ease 1.6s forwards;
+}
+.hero-scroll-hint span {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  writing-mode: vertical-rl;
+}
+.scroll-line {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollPulse 2s ease-in-out 2s infinite;
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.4; }
+  50%       { opacity: 1; }
+}

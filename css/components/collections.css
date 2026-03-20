@@ -1,0 +1,94 @@
+/* ─── COLLECTIONS ───────────────────────── */
+.collections-title {
+  font-size: clamp(40px, 4vw, 64px);
+  margin-bottom: 16px;
+  max-width: 600px;
+}
+.collections-subtitle {
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 300;
+  max-width: 420px;
+  line-height: 1.7;
+  margin-bottom: 64px;
+}
+.collections-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 64px;
+}
+
+.collections-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 16px;
+}
+
+.product-card {
+  position: relative;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--bone);
+  cursor: pointer;
+  group: true;
+}
+.product-card:nth-child(1) { grid-row: 1 / 3; }
+
+.product-img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.product-card:nth-child(1) .product-img { aspect-ratio: unset; height: 100%; }
+.product-card:hover .product-img { transform: scale(1.05); }
+
+.product-info {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 24px 20px 20px;
+  background: linear-gradient(to top, rgba(26,23,20,0.72) 0%, transparent 100%);
+  transform: translateY(4px);
+  transition: transform 0.3s ease;
+}
+.product-card:hover .product-info { transform: translateY(0); }
+
+.product-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: #F9F5F0;
+  margin-bottom: 4px;
+}
+.product-price {
+  font-size: 13px;
+  color: var(--gold-light);
+  letter-spacing: 0.04em;
+}
+.product-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: var(--ink);
+  color: var(--gold-light);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+}
+.product-gold-tag {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px; height: 32px;
+  background: radial-gradient(circle at 40% 35%, var(--gold-shine), var(--gold-deep));
+  border-radius: 50%;
+  box-shadow: 0 2px 12px rgba(201,151,59,0.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}

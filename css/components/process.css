@@ -1,0 +1,82 @@
+/* ─── PROCESS ───────────────────────────── */
+.process {
+  background: var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+.process::before {
+  content: '';
+  position: absolute;
+  top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(201,151,59,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.process::after {
+  content: '';
+  position: absolute;
+  bottom: -150px; left: -150px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(232,201,122,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.process-title {
+  font-size: clamp(36px, 4vw, 60px);
+  color: var(--bone);
+  margin-bottom: 16px;
+}
+.process-intro {
+  font-size: 15px;
+  color: rgba(242,235,225,0.5);
+  font-weight: 300;
+  max-width: 380px;
+  line-height: 1.7;
+  margin-bottom: 80px;
+}
+
+.process-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  border: 1px solid rgba(201,151,59,0.15);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.process-step {
+  padding: 40px 28px;
+  background: rgba(255,255,255,0.025);
+  border-right: 1px solid rgba(201,151,59,0.1);
+  transition: background 0.3s;
+  position: relative;
+}
+.process-step:last-child { border-right: none; }
+.process-step:hover { background: rgba(201,151,59,0.05); }
+
+.step-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 60px;
+  font-weight: 300;
+  color: rgba(201,151,59,0.2);
+  line-height: 1;
+  margin-bottom: 24px;
+}
+.step-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  color: var(--bone);
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+.step-body {
+  font-size: 13px;
+  line-height: 1.75;
+  color: rgba(242,235,225,0.45);
+  font-weight: 300;
+}
+.step-icon {
+  position: absolute;
+  bottom: 28px; right: 24px;
+  font-size: 18px;
+  opacity: 0.3;
+}

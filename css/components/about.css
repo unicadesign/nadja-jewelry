@@ -1,0 +1,73 @@
+/* ─── ABOUT ─────────────────────────────── */
+.about {
+  background: var(--bone);
+}
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+.about-images {
+  display: grid;
+  grid-template-columns: 5fr 4fr;
+  grid-template-rows: auto auto;
+  gap: 12px;
+}
+.about-img-main {
+  grid-row: 1 / 3;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  aspect-ratio: 3/4;
+}
+.about-img-main img,
+.about-img-sm img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.about-img-main:hover img,
+.about-img-sm:hover img { transform: scale(1.04); }
+
+.about-img-sm {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  aspect-ratio: 4/3;
+}
+.about-img-sm:last-child { margin-top: 0; }
+
+.about-title {
+  font-size: clamp(36px, 3.5vw, 54px);
+  margin-bottom: 24px;
+  color: var(--ink);
+}
+.about-body {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--muted);
+  font-weight: 300;
+  margin-bottom: 16px;
+}
+.about-stat-row {
+  display: flex;
+  gap: 40px;
+  margin-top: 48px;
+  padding-top: 40px;
+  border-top: 1px solid var(--hairline);
+}
+.about-stat {}
+.about-stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px;
+  font-weight: 300;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.about-stat-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}

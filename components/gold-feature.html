@@ -1,0 +1,61 @@
+<div class="gold-feature" id="craft">
+  <div class="gold-feature-inner">
+    <div class="gold-feature-visual">
+      <img src="https://picsum.photos/seed/gold-brushstroke-ceramic/800/700" alt="Tečno zlato se slika na porcelan" />
+      <div class="gold-liquid-overlay"></div>
+      <!-- animated gold drip SVG -->
+      <svg class="gold-drip-lines" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="dripGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F2D98C" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#C9973B" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M120 0 Q125 80 118 160 Q115 220 122 280 Q128 340 120 400" stroke="url(#dripGrad)" stroke-width="1.5" fill="none" opacity="0.6">
+          <animate attributeName="stroke-dashoffset" from="600" to="0" dur="2.5s" begin="0.5s" fill="freeze" calcMode="spline" keySplines="0.16 1 0.3 1"/>
+          <animate attributeName="stroke-dasharray" from="0 600" to="600 0" dur="2.5s" begin="0.5s" fill="freeze"/>
+        </path>
+        <path d="M220 0 Q215 60 222 140 Q228 200 218 280 Q210 360 220 440" stroke="url(#dripGrad)" stroke-width="1" fill="none" opacity="0.4">
+          <animate attributeName="stroke-dasharray" from="0 600" to="600 0" dur="3s" begin="1s" fill="freeze"/>
+        </path>
+        <path d="M320 0 Q318 100 325 200 Q330 280 318 360" stroke="url(#dripGrad)" stroke-width="0.8" fill="none" opacity="0.3">
+          <animate attributeName="stroke-dasharray" from="0 400" to="400 0" dur="2s" begin="1.5s" fill="freeze"/>
+        </path>
+        <!-- gold blob at bottom of first drip -->
+        <circle cx="120" cy="405" r="0" fill="#E8C97A" opacity="0.7">
+          <animate attributeName="r" from="0" to="6" dur="0.4s" begin="3s" fill="freeze"/>
+        </circle>
+      </svg>
+    </div>
+    <div class="gold-feature-content">
+      <div class="section-eyebrow reveal">Proces pozlate</div>
+      <h2 class="gold-feature-title reveal reveal-delay-1">
+        Nije prevučeno.<br>Nije printano.<br><em style="color:var(--gold-deep);font-style:italic;">Oslikano.</em>
+      </h2>
+      <p class="gold-feature-body reveal reveal-delay-2">
+        Koristimo pravo 24-karatno tečno zlato — suspenziju zlatnih čestica u eteričnim uljima, nanesenu četkicom od jedne dlake i pečenu na 780°C. Rezultat se trajno vezuje za glazuru.
+      </p>
+      <p class="gold-feature-body reveal reveal-delay-2">
+        Pošto se nanosi ručno, nijedno dva komada ne teku na potpuno isti način. Zlato prati konture koje mu Mila da, skuplja se u udubljenima, hvata ivice.
+      </p>
+      <div class="gold-specs reveal reveal-delay-3">
+        <div class="gold-spec">
+          <div class="gold-spec-label">Čistoća</div>
+          <div class="gold-spec-val serif">24-karat</div>
+        </div>
+        <div class="gold-spec">
+          <div class="gold-spec-label">Temperatura pečenja</div>
+          <div class="gold-spec-val serif">780°C</div>
+        </div>
+        <div class="gold-spec">
+          <div class="gold-spec-label">Nanošenje</div>
+          <div class="gold-spec-val serif">Četkicom ručno</div>
+        </div>
+        <div class="gold-spec">
+          <div class="gold-spec-label">Trajnost</div>
+          <div class="gold-spec-val serif">Trajno</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

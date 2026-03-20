@@ -1,0 +1,17 @@
+/* ─── CURSOR ────────────────────────────── */
+.cursor {
+  width: 10px; height: 10px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s ease, height 0.2s ease, background 0.2s ease;
+  mix-blend-mode: multiply;
+}
+.cursor.hovering {
+  width: 40px; height: 40px;
+  background: rgba(201,151,59,0.25);
+}

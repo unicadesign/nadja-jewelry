@@ -1,0 +1,86 @@
+/* ─── LIQUID GOLD FEATURE ───────────────── */
+.gold-feature {
+  background: var(--bone);
+  padding: 0;
+  overflow: hidden;
+}
+.gold-feature-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 600px;
+}
+.gold-feature-visual {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+}
+.gold-feature-visual img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0.7;
+  mix-blend-mode: luminosity;
+}
+.gold-liquid-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(232,201,122,0.5) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(201,151,59,0.4) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(168,117,48,0.2) 0%, transparent 70%);
+  animation: goldPulse 8s ease-in-out infinite;
+}
+@keyframes goldPulse {
+  0%, 100% { opacity: 0.8; }
+  50%       { opacity: 1; }
+}
+
+.gold-drip-lines {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.gold-feature-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 72px;
+}
+.gold-feature-content .section-eyebrow { margin-bottom: 32px; }
+.gold-feature-title {
+  font-size: clamp(36px, 3.2vw, 52px);
+  margin-bottom: 28px;
+  color: var(--ink);
+}
+.gold-feature-body {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--muted);
+  font-weight: 300;
+  margin-bottom: 20px;
+}
+.gold-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 40px;
+}
+.gold-spec {
+  padding: 20px;
+  background: var(--cream);
+  border: 1px solid var(--hairline-gold);
+  border-radius: 12px;
+}
+.gold-spec-label {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  margin-bottom: 6px;
+}
+.gold-spec-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  color: var(--ink);
+}

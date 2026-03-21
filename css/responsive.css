@@ -3,12 +3,7 @@
   section { padding: 80px 24px; }
   footer { padding: 48px 24px 32px; }
 
-  nav {
-    top: 16px;
-    padding: 10px 10px 10px 20px;
-    gap: 0;
-  }
-  .nav-links { display: none; }
+  /* Nav handled in nav.css mobile block */
 
   .hero {
     grid-template-columns: 1fr;
@@ -58,4 +53,16 @@
     bottom: 16px;
     left: 16px;
   }
+}
+
+@media (max-width: 480px) {
+  section { padding: 60px 16px; }
+  footer { padding: 40px 16px 24px; }
+  .section-inner { padding: 0 4px; }
+  .hero-left { padding: 100px 16px 48px; }
+  .collections-grid { grid-template-columns: 1fr; }
+  .product-card:nth-child(1) { grid-column: auto; }
+  .process-steps { grid-template-columns: 1fr; }
+  .about-images { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; gap: 32px; }
 }

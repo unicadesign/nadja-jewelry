@@ -14,30 +14,68 @@ export async function initNav() {
     }
   }, { passive: true });
 
+  // Hamburger menu toggle
+  const hamburger  = document.getElementById('nav-hamburger');
+  const navLinks   = document.getElementById('nav-links');
+  const navOverlay = document.getElementById('nav-overlay');
+
+  function openMenu() {
+    hamburger.classList.add('is-open');
+    navLinks.classList.add('is-open');
+    navOverlay?.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMenu() {
+    hamburger.classList.remove('is-open');
+    navLinks.classList.remove('is-open');
+    navOverlay?.classList.remove('is-open');
+    document.body.style.overflow = '';
+  }
+
+  if (hamburger && navLinks) {
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.contains('is-open') ? closeMenu() : openMenu();
+    });
+
+    // Close menu when clicking a link or the overlay
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+    navOverlay?.addEventListener('click', closeMenu);
+  }
+
   // Auth state
-  const authLink  = document.getElementById('nav-auth-link');
-  const adminLink = document.getElementById('nav-admin-link');
+  const authLink     = document.getElementById('nav-auth-link');
+  const adminLink    = document.getElementById('nav-admin-link');
+  const mobileAuth   = document.getElementById('nav-mobile-auth');
+  const mobileAdmin  = document.getElementById('nav-mobile-admin-item');
   if (!authLink) return;
 
   try {
     const { data: { session } } = await supabase.auth.getSession();
 
     if (session) {
-      authLink.textContent = 'Moj profil';
-      authLink.href = 'profile.html';
+      if (authLink) { authLink.textContent = 'Moj profil'; authLink.href = 'profile.html'; }
+      if (mobileAuth) { mobileAuth.textContent = 'Moj profil'; mobileAuth.href = 'profile.html'; }
 
       // Check admin
-      const { data: profile } = await supabase
+      const { data: profile, error } = await supabase
         .from('profiles')
         .select('is_admin')
         .eq('id', session.user.id)
         .single();
 
-      if (profile?.is_admin && adminLink) {
-        adminLink.hidden = false;
+      if (error) {
+        console.warn('Nav admin check failed:', error.message);
+      }
+
+      if (profile && profile.is_admin === true) {
+        if (adminLink) adminLink.hidden = false;
+        if (mobileAdmin) mobileAdmin.hidden = false;
       }
     }
-  } catch {
-    // Supabase not available — keep default nav
+  } catch (err) {
+    console.warn('Nav auth check failed:', err);
   }
 }

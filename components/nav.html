@@ -1,11 +1,14 @@
+<div class="nav-overlay" id="nav-overlay"></div>
 <nav class="site-nav">
   <a href="index.html" class="nav-logo">
     <img src="assets/logo-nav.png" alt="Nadja Porcelain Design" class="nav-logo-img" />
   </a>
-  <ul class="nav-links">
+  <ul class="nav-links" id="nav-links">
     <li><a href="products.html">Kolekcije</a></li>
     <li><a href="#craft">Zanat</a></li>
     <li><a href="#about">Naša priča</a></li>
+    <li class="nav-links-mobile-only"><a href="auth.html" id="nav-mobile-auth">Prijava</a></li>
+    <li class="nav-links-mobile-only" id="nav-mobile-admin-item" hidden><a href="admin/index.html">Admin</a></li>
   </ul>
   <div class="nav-actions">
     <button class="nav-cart-btn" id="cart-toggle" aria-label="Otvori korpu">
@@ -16,11 +19,16 @@
       </svg>
       <span class="nav-cart-count" id="nav-cart-count" hidden>0</span>
     </button>
-    <a href="admin/index.html" class="nav-admin-link" id="nav-admin-link" hidden>Admin</a>
-    <a href="auth.html" class="nav-auth-link" id="nav-auth-link">Prijava</a>
-    <a href="products.html" class="nav-cta">
+    <a href="admin/index.html" class="nav-admin-link nav-desktop-only" id="nav-admin-link" hidden>Admin</a>
+    <a href="auth.html" class="nav-auth-link nav-desktop-only" id="nav-auth-link">Prijava</a>
+    <a href="products.html" class="nav-cta nav-desktop-only">
       Kupuj odmah
       <span class="nav-cta-icon">↗</span>
     </a>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Otvori meni">
+      <span class="nav-hamburger-line"></span>
+      <span class="nav-hamburger-line"></span>
+      <span class="nav-hamburger-line"></span>
+    </button>
   </div>
 </nav>

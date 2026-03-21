@@ -1,4 +1,5 @@
 import { initCursor }      from './modules/cursor.js';
+import { injectSpeedInsights } from '@vercel/speed-insights';
 import { initScrollReveal } from './modules/scroll-reveal.js';
 import { initNav }          from './modules/nav.js';
 import { initCartDrawer }   from './modules/cart-drawer.js';
@@ -18,6 +19,7 @@ async function init() {
   initCursor();
   initNav();
   initCartDrawer();
+  injectSpeedInsights();
   initShopFilters();
 }
 

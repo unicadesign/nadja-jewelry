@@ -1,4 +1,5 @@
 import { initCursor }      from './modules/cursor.js';
+import { injectSpeedInsights } from '@vercel/speed-insights';
 import { initScrollReveal } from './modules/scroll-reveal.js';
 import { initNav }          from './modules/nav.js';
 import { initCartDrawer }   from './modules/cart-drawer.js';
@@ -107,7 +108,7 @@ function initSubmit() {
     submitBtn.querySelector('span:first-child') || (submitBtn.textContent = 'Prijavljujem...');
 
     const { error } = await supabase.auth.signInWithPassword({
-      email: email.value,
+      email: email.value.trim(),
       password: pw.value
     });
 
@@ -188,6 +189,7 @@ async function init() {
   initCursor();
   initNav();
   initCartDrawer();
+  injectSpeedInsights();
   initAuthTabs();
   initValidation();
   initSubmit();

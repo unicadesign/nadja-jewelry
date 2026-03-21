@@ -39,7 +39,7 @@ export function initCartDrawer() {
       badge.hidden = count === 0;
     }
     if (countEl) countEl.textContent = `(${count})`;
-    if (totalEl) totalEl.textContent = `€ ${total}`;
+    if (totalEl) totalEl.textContent = `RSD ${total}`;
 
     // Toggle empty / items
     if (cart.length === 0) {
@@ -62,7 +62,7 @@ export function initCartDrawer() {
           <div class="cart-item-info">
             <div class="cart-item-name">${item.name}</div>
             ${optionText ? `<div class="cart-item-option">${optionText}</div>` : ''}
-            <div class="cart-item-price">€ ${item.price}</div>
+            <div class="cart-item-price">RSD ${item.price}</div>
           </div>
           <div class="cart-item-actions">
             <div class="cart-item-qty">

@@ -729,3 +729,14 @@
   .product-related-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
   .product-related-grid .related-card:last-child { display: none; }
 }
+
+@media (max-width: 480px) {
+  .breadcrumb-wrap { padding: 80px 16px 0; }
+  .product-hero { padding: 16px 16px 48px; }
+  .product-details { padding: 48px 16px; }
+  .product-story { padding: 48px 16px; }
+  .product-related { padding: 48px 16px; }
+  .product-related-grid { grid-template-columns: 1fr; }
+  .product-trust-strip { flex-direction: column; gap: 12px; }
+  .trust-sep { width: 40px; height: 1px; }
+}

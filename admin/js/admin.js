@@ -1,5 +1,5 @@
 /* ─── ADMIN PANEL JS ─────────────────────────── */
-import { supabase } from '../js/modules/supabase.js';
+import { supabase } from '../../js/modules/supabase.js';
 
 const PANELS = ['dashboard', 'products', 'orders', 'users'];
 
@@ -61,7 +61,7 @@ const DEFAULT_CARE = {
 
 const DEFAULT_SHIPPING = [
   { label: 'Obrada', text: '1–3 radna dana (svaki komad je pojedinačno umotan)' },
-  { label: 'EU dostava', text: '3–5 radnih dana · Besplatno iznad €120' },
+  { label: 'EU dostava', text: '3–5 radnih dana · Besplatno iznad RSD120' },
   { label: 'Međunarodno', text: '5–10 radnih dana · Praćena pošiljka' },
   { label: 'Povraćaj', text: 'Besplatno u roku od 14 dana, nenošeno i u originalnom pakovanju' },
   { label: 'Po meri', text: 'Porudžbine po meri su konačna prodaja' }
@@ -152,8 +152,13 @@ function renderDashboard() {
   const products = getProducts();
   const revenue  = orders.reduce((sum, o) => sum + (o.total || 0), 0);
 
-  document.getElementById('stat-orders').textContent   = orders.length;
-  document.getElementById('stat-revenue').textContent   = `€ ${revenue}`;
+  const expenses = orders.reduce((sum, o) => sum + ((o.expenses || []).reduce((s, e) => s + (parseFloat(e.amount) || 0), 0)), 0);
+  const profit   = revenue - expenses;
+
+  document.getElementById('stat-orders').textContent    = orders.length;
+  document.getElementById('stat-revenue').textContent   = `RSD ${revenue}`;
+  document.getElementById('stat-expenses').textContent  = `RSD ${expenses}`;
+  document.getElementById('stat-profit').textContent    = `RSD ${profit}`;
   document.getElementById('stat-products').textContent  = products.length;
   document.getElementById('stat-users').textContent     = users.length;
   document.getElementById('admin-date').textContent     = new Date().toLocaleDateString('sr-Latn-RS', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -174,7 +179,7 @@ function renderDashboard() {
     return `<tr>
       <td><strong>#${o.id}</strong></td>
       <td>${name}</td>
-      <td>€ ${o.total}</td>
+      <td>RSD ${o.total}</td>
       <td><span class="admin-status ${status.class}">${status.label}</span></td>
       <td>${date}</td>
     </tr>`;
@@ -204,7 +209,7 @@ function renderProducts() {
     return `<tr>
       <td><img class="admin-table-thumb" src="${img}" alt="${p.name}" /></td>
       <td><strong>${p.name}</strong></td>
-      <td>€ ${p.price}</td>
+      <td>RSD ${p.price}</td>
       <td>${categoryMap[p.category] || p.category}</td>
       <td>${p.stock || 0}</td>
       <td><span class="admin-status ${statusClass}">${statusMap[p.status] || p.status}</span></td>
@@ -398,7 +403,7 @@ function updateImagePreview(key) {
 
 function initProductActions() {
   // Table actions (edit/delete)
-  document.getElementById('products-body')?.addEventListener('click', (e) => {
+  document.getElementById('products-body')?.addEventListener('click', async (e) => {
     const editBtn   = e.target.closest('[data-edit]');
     const deleteBtn = e.target.closest('[data-delete]');
 
@@ -495,46 +500,200 @@ function initFormSections() {
 }
 
 /* ── Orders ─────────────────────────────────── */
+let currentOrderId = null;
+
+function showOrderList() {
+  document.getElementById('orders-list-view').hidden = false;
+  document.getElementById('order-detail-view').hidden = true;
+}
+
+function showOrderDetail() {
+  document.getElementById('orders-list-view').hidden = true;
+  document.getElementById('order-detail-view').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function renderOrders() {
   const orders = getOrders();
   const tbody  = document.getElementById('orders-body');
   if (!tbody) return;
 
   if (orders.length === 0) {
-    tbody.innerHTML = '<tr class="admin-table-empty"><td colspan="6">Nema porudžbina</td></tr>';
+    tbody.innerHTML = '<tr class="admin-table-empty"><td colspan="7">Nema porudžbina</td></tr>';
     return;
   }
 
   tbody.innerHTML = orders.slice().reverse().map(o => {
     const name   = o.shipping ? `${o.shipping.firstName} ${o.shipping.lastName}` : '—';
     const items  = (o.items || []).map(i => i.name).join(', ');
-    const date   = new Date(o.date).toLocaleDateString('sr-Latn-RS');
+    const date   = new Date(o.created_at).toLocaleDateString('sr-Latn-RS');
+    const status = orderStatusMap[o.status] || orderStatusMap.processing;
 
     return `<tr>
       <td><strong>#${o.id}</strong></td>
       <td>${name}</td>
       <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${items}</td>
-      <td>€ ${o.total}</td>
-      <td>
-        <select class="admin-status-select" data-order-id="${o.id}">
-          <option value="processing" ${o.status === 'processing' ? 'selected' : ''}>U obradi</option>
-          <option value="shipped" ${o.status === 'shipped' ? 'selected' : ''}>Poslato</option>
-          <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>Isporučeno</option>
-        </select>
-      </td>
+      <td>RSD ${o.total}</td>
+      <td><span class="admin-status ${status.class}">${status.label}</span></td>
       <td>${date}</td>
+      <td><button class="admin-btn-view" data-view-order="${o.id}">Detalji →</button></td>
     </tr>`;
   }).join('');
 }
 
-function initOrderActions() {
-  document.getElementById('orders-body')?.addEventListener('change', async (e) => {
-    const select = e.target.closest('.admin-status-select');
-    if (!select) return;
+function renderOrderDetail(orderId) {
+  const order = getOrders().find(o => o.id === orderId);
+  if (!order) return;
 
-    const orderId = parseInt(select.dataset.orderId);
-    await supabase.from('orders').update({ status: select.value }).eq('id', orderId);
+  currentOrderId = orderId;
+
+  // Title
+  document.getElementById('order-detail-title').textContent = `Porudžbina #${order.id}`;
+
+  // Items
+  const itemsEl = document.getElementById('order-detail-items');
+  const items = order.items || [];
+  itemsEl.innerHTML = items.map(item => `
+    <div class="order-detail-item">
+      <img class="order-detail-item-img" src="${item.image || ''}" alt="${item.name}" />
+      <div class="order-detail-item-name">${item.name}</div>
+      <div class="order-detail-item-qty">× ${item.qty}</div>
+      <div class="order-detail-item-price">RSD ${item.price * item.qty}</div>
+    </div>
+  `).join('');
+
+  // Summary
+  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const shippingCost = order.total - subtotal;
+  document.getElementById('order-detail-subtotal').textContent = `RSD ${subtotal}`;
+  document.getElementById('order-detail-shipping-cost').textContent = shippingCost > 0 ? `RSD ${shippingCost}` : 'Besplatno';
+  document.getElementById('order-detail-total').textContent = `RSD ${order.total}`;
+
+  // Status
+  document.getElementById('order-detail-status').value = order.status || 'processing';
+
+  // Customer
+  const s = order.shipping || {};
+  document.getElementById('order-detail-customer').innerHTML = `
+    <strong>${s.firstName || ''} ${s.lastName || ''}</strong><br>
+    ${s.email || ''}<br>
+    ${s.phone || ''}
+  `;
+
+  // Address
+  document.getElementById('order-detail-address').innerHTML = `
+    ${s.address || ''}<br>
+    ${s.zip || ''} ${s.city || ''}<br>
+    ${s.country || ''}
+  `;
+
+  // Date
+  document.getElementById('order-detail-date').textContent =
+    new Date(order.created_at).toLocaleDateString('sr-Latn-RS', {
+      day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+
+  // Expenses
+  renderExpenses(order);
+
+  showOrderDetail();
+}
+
+function renderExpenses(order) {
+  const list = document.getElementById('order-expenses-list');
+  const totalWrap = document.getElementById('order-expenses-total-wrap');
+  const totalEl = document.getElementById('order-expenses-total');
+  const profitWrap = document.getElementById('order-profit-wrap');
+  const profitEl = document.getElementById('order-profit');
+
+  const expenses = order.expenses || [];
+
+  if (expenses.length === 0) {
+    list.innerHTML = '<p style="font-size:13px;color:var(--muted);">Nema troškova</p>';
+    totalWrap.hidden = true;
+    profitWrap.hidden = true;
+    return;
+  }
+
+  list.innerHTML = expenses.map((exp, i) => `
+    <div class="expense-row">
+      <span class="expense-value">${exp.name}</span>
+      <span class="expense-amount-val">RSD ${exp.amount}</span>
+      <button class="dynamic-row-remove" data-remove-expense="${i}" aria-label="Ukloni">✕</button>
+    </div>
+  `).join('');
+
+  const expenseTotal = expenses.reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
+  totalWrap.hidden = false;
+  totalEl.textContent = `RSD ${expenseTotal}`;
+
+  profitWrap.hidden = false;
+  const profit = order.total - expenseTotal;
+  profitEl.textContent = `RSD ${profit}`;
+  profitEl.style.color = profit >= 0 ? '#3DA55C' : 'rgba(255,80,80,0.8)';
+}
+
+function initOrderActions() {
+  // View order detail
+  document.getElementById('orders-body')?.addEventListener('click', (e) => {
+    const viewBtn = e.target.closest('[data-view-order]');
+    if (viewBtn) {
+      renderOrderDetail(parseInt(viewBtn.dataset.viewOrder));
+    }
+  });
+
+  // Back to list
+  document.getElementById('order-detail-back')?.addEventListener('click', () => {
+    showOrderList();
+    currentOrderId = null;
+  });
+
+  // Status change in detail view
+  document.getElementById('order-detail-status')?.addEventListener('change', async (e) => {
+    if (!currentOrderId) return;
+    await supabase.from('orders').update({ status: e.target.value }).eq('id', currentOrderId);
     await fetchOrders();
+  });
+
+  // Add expense
+  document.getElementById('add-expense-btn')?.addEventListener('click', async () => {
+    if (!currentOrderId) return;
+
+    const name = prompt('Naziv troška:');
+    if (!name) return;
+    const amount = prompt('Iznos (RSD):');
+    if (!amount) return;
+
+    const order = getOrders().find(o => o.id === currentOrderId);
+    if (!order) return;
+
+    const expenses = order.expenses || [];
+    expenses.push({ name: name.trim(), amount: parseFloat(amount) || 0 });
+
+    await supabase.from('orders').update({ expenses }).eq('id', currentOrderId);
+    await fetchOrders();
+
+    // Re-render detail with updated data
+    renderOrderDetail(currentOrderId);
+  });
+
+  // Remove expense
+  document.getElementById('order-expenses-list')?.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-remove-expense]');
+    if (!btn || !currentOrderId) return;
+
+    if (!confirm('Ukloniti ovaj trošak?')) return;
+
+    const idx = parseInt(btn.dataset.removeExpense);
+    const order = getOrders().find(o => o.id === currentOrderId);
+    if (!order) return;
+
+    const expenses = order.expenses || [];
+    expenses.splice(idx, 1);
+
+    await supabase.from('orders').update({ expenses }).eq('id', currentOrderId);
+    await fetchOrders();
+    renderOrderDetail(currentOrderId);
   });
 }
 

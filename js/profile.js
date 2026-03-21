@@ -1,4 +1,5 @@
 import { initCursor }      from './modules/cursor.js';
+import { injectSpeedInsights } from '@vercel/speed-insights';
 import { initScrollReveal } from './modules/scroll-reveal.js';
 import { initNav }          from './modules/nav.js';
 import { initCartDrawer }   from './modules/cart-drawer.js';
@@ -134,7 +135,7 @@ async function renderOrders() {
         <div class="order-items">${thumbs}</div>
         <div class="order-card-footer">
           <span class="order-total-label">Ukupno</span>
-          <span class="order-total-val">€ ${order.total}</span>
+          <span class="order-total-val">RSD ${order.total}</span>
         </div>
       </div>`;
   }).join('');
@@ -202,6 +203,7 @@ async function init() {
   initCursor();
   initNav();
   initCartDrawer();
+  injectSpeedInsights();
 
   // Fetch profile
   const { data: profile } = await supabase

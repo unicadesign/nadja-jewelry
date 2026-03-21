@@ -1,4 +1,5 @@
 import { initCursor }      from './modules/cursor.js';
+import { injectSpeedInsights } from '@vercel/speed-insights';
 import { initScrollReveal } from './modules/scroll-reveal.js';
 import { initNav }          from './modules/nav.js';
 import { initCartDrawer }   from './modules/cart-drawer.js';
@@ -76,16 +77,16 @@ function renderCart() {
           </div>
         </div>
         <div class="checkout-item-right">
-          <div class="checkout-item-price">€ ${item.price * item.qty}</div>
+          <div class="checkout-item-price">RSD ${item.price * item.qty}</div>
           <button class="checkout-item-remove" data-action="remove" data-id="${item.id}">✕ Ukloni</button>
         </div>
       </div>`;
   }).join('');
 
   const shipping = total >= 120 ? 0 : 5;
-  document.getElementById('checkout-subtotal').textContent = `€ ${total}`;
-  document.getElementById('checkout-shipping-cost').textContent = shipping === 0 ? 'Besplatno' : `€ ${shipping}`;
-  document.getElementById('checkout-total-1').textContent = `€ ${total + shipping}`;
+  document.getElementById('checkout-subtotal').textContent = `RSD ${total}`;
+  document.getElementById('checkout-shipping-cost').textContent = shipping === 0 ? 'Besplatno' : `RSD ${shipping}`;
+  document.getElementById('checkout-total-1').textContent = `RSD ${total + shipping}`;
 }
 
 /* ── Cart item actions ──────────────────────── */
@@ -183,7 +184,7 @@ function renderConfirmation() {
     itemsEl.innerHTML = cart.map(item => `
       <div class="confirm-item">
         <span class="confirm-item-name">${item.name} × ${item.qty}</span>
-        <span>€ ${item.price * item.qty}</span>
+        <span>RSD ${item.price * item.qty}</span>
       </div>
     `).join('');
   }
@@ -202,7 +203,7 @@ function renderConfirmation() {
   }
 
   // Total
-  document.getElementById('checkout-total-3').textContent = `€ ${total + shipping}`;
+  document.getElementById('checkout-total-3').textContent = `RSD ${total + shipping}`;
 }
 
 /* ── Place order ────────────────────────────── */
@@ -267,6 +268,7 @@ async function init() {
   initCursor();
   initNav();
   initCartDrawer();
+  injectSpeedInsights();
 
   renderCart();
   initCartActions();

@@ -1,25 +1,115 @@
 <div class="admin-panel" id="panel-orders" hidden>
-  <div class="admin-panel-header">
-    <h1 class="admin-panel-title">Porudžbine</h1>
+
+  <!-- List view -->
+  <div id="orders-list-view">
+    <div class="admin-panel-header">
+      <h1 class="admin-panel-title">Porudžbine</h1>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table" id="orders-table">
+        <thead>
+          <tr>
+            <th>Porudžbina</th>
+            <th>Kupac</th>
+            <th>Proizvodi</th>
+            <th>Ukupno</th>
+            <th>Status</th>
+            <th>Datum</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="orders-body">
+          <tr class="admin-table-empty">
+            <td colspan="7">Nema porudžbina</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
-  <div class="admin-table-wrap">
-    <table class="admin-table" id="orders-table">
-      <thead>
-        <tr>
-          <th>Porudžbina</th>
-          <th>Kupac</th>
-          <th>Proizvodi</th>
-          <th>Ukupno</th>
-          <th>Status</th>
-          <th>Datum</th>
-        </tr>
-      </thead>
-      <tbody id="orders-body">
-        <tr class="admin-table-empty">
-          <td colspan="6">Nema porudžbina</td>
-        </tr>
-      </tbody>
-    </table>
+  <!-- Order detail view -->
+  <div id="order-detail-view" hidden>
+    <div class="admin-panel-header">
+      <button class="admin-btn-ghost" id="order-detail-back">← Nazad na listu</button>
+      <h1 class="admin-panel-title" id="order-detail-title">Porudžbina #0000</h1>
+    </div>
+
+    <div class="order-detail-grid">
+      <!-- Left column -->
+      <div class="order-detail-main">
+
+        <!-- Order items -->
+        <div class="order-detail-section">
+          <h3 class="order-detail-section-title">Proizvodi</h3>
+          <div id="order-detail-items"></div>
+          <div class="order-detail-summary">
+            <div class="order-detail-summary-row">
+              <span>Ukupno proizvodi</span>
+              <span id="order-detail-subtotal">RSD 0</span>
+            </div>
+            <div class="order-detail-summary-row">
+              <span>Dostava</span>
+              <span id="order-detail-shipping-cost">Besplatno</span>
+            </div>
+            <div class="order-detail-summary-row order-detail-summary-total">
+              <span>Ukupno</span>
+              <span id="order-detail-total">RSD 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expenses -->
+        <div class="order-detail-section">
+          <div class="order-detail-section-header">
+            <h3 class="order-detail-section-title">Troškovi</h3>
+            <button class="admin-btn-add-row" id="add-expense-btn">+ Dodaj trošak</button>
+          </div>
+          <div id="order-expenses-list"></div>
+          <div class="order-expenses-total" id="order-expenses-total-wrap" hidden>
+            <span>Ukupno troškovi</span>
+            <span id="order-expenses-total">RSD 0</span>
+          </div>
+          <div class="order-profit" id="order-profit-wrap" hidden>
+            <span>Profit</span>
+            <span id="order-profit">RSD 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div class="order-detail-sidebar">
+
+        <!-- Status -->
+        <div class="order-detail-card">
+          <h4 class="order-detail-card-title">Status</h4>
+          <select class="admin-form-input" id="order-detail-status">
+            <option value="processing">U obradi</option>
+            <option value="shipped">Poslato</option>
+            <option value="delivered">Isporučeno</option>
+          </select>
+        </div>
+
+        <!-- Customer -->
+        <div class="order-detail-card">
+          <h4 class="order-detail-card-title">Kupac</h4>
+          <div class="order-detail-info" id="order-detail-customer"></div>
+        </div>
+
+        <!-- Shipping address -->
+        <div class="order-detail-card">
+          <h4 class="order-detail-card-title">Adresa za dostavu</h4>
+          <div class="order-detail-info" id="order-detail-address"></div>
+        </div>
+
+        <!-- Date -->
+        <div class="order-detail-card">
+          <h4 class="order-detail-card-title">Datum porudžbine</h4>
+          <div class="order-detail-info" id="order-detail-date"></div>
+        </div>
+
+      </div>
+    </div>
   </div>
+
 </div>

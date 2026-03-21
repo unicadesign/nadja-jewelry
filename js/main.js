@@ -1,3 +1,4 @@
+import { injectSpeedInsights } from '@vercel/speed-insights';
 import { initCursor }      from './modules/cursor.js';
 import { initScrollReveal } from './modules/scroll-reveal.js';
 import { initNav }          from './modules/nav.js';
@@ -25,6 +26,7 @@ async function init() {
   initNewsletter();
   initHeroVideo();
   initCartDrawer();
+  injectSpeedInsights();
 }
 
 init();

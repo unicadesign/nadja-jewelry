@@ -1,5 +1,7 @@
 /* ─── ADMIN PANEL JS ─────────────────────────── */
 import { supabase } from '../../js/modules/supabase.js';
+import { injectSpeedInsights } from '@vercel/speed-insights';
+import { inject } from '@vercel/analytics';
 
 const PANELS = ['dashboard', 'products', 'orders', 'users'];
 
@@ -765,6 +767,9 @@ async function init() {
   initFormSections();
   initOrderActions();
   renderDashboard();
+  
+  injectSpeedInsights();
+  inject();
 }
 
 init();

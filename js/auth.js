@@ -1,3 +1,4 @@
+import { injectSpeedInsights } from '@vercel/speed-insights';
 import { initCursor }      from './modules/cursor.js';
 import { injectSpeedInsights } from '@vercel/speed-insights';
 import { initScrollReveal } from './modules/scroll-reveal.js';
@@ -193,6 +194,7 @@ async function init() {
   initAuthTabs();
   initValidation();
   initSubmit();
+  injectSpeedInsights();
 }
 
 init();

@@ -1,3 +1,4 @@
+import { injectSpeedInsights } from '@vercel/speed-insights';
 import { initCursor }      from './modules/cursor.js';
 import { injectSpeedInsights } from '@vercel/speed-insights';
 import { initScrollReveal } from './modules/scroll-reveal.js';
@@ -159,6 +160,7 @@ async function init() {
   initAddToBag();
   initWishlist();
   initAccordion();
+  injectSpeedInsights();
 }
 
 init();

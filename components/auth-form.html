@@ -1,0 +1,66 @@
+<section class="auth-section">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <img src="assets/logo-nav.png" alt="Nadja Porcelain Design" />
+    </div>
+
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab active" data-tab="login" role="tab" aria-selected="true">Prijava</button>
+      <button class="auth-tab" data-tab="signup" role="tab" aria-selected="false">Registracija</button>
+    </div>
+
+    <!-- Login form -->
+    <form class="auth-form" id="login-form" data-panel="login">
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email adresa</label>
+        <input class="form-input" type="email" id="login-email" required placeholder="tvoj@email.com" autocomplete="email" />
+        <span class="form-error" id="login-email-error"></span>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="login-password">Lozinka</label>
+        <input class="form-input" type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password" />
+        <span class="form-error" id="login-password-error"></span>
+      </div>
+      <a href="#" class="auth-forgot">Zaboravljena lozinka?</a>
+      <button class="btn-primary auth-submit" type="submit">
+        Prijavi se
+        <span class="btn-primary-arrow">↗</span>
+      </button>
+    </form>
+
+    <!-- Signup form -->
+    <form class="auth-form" id="signup-form" data-panel="signup" hidden>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="signup-first">Ime</label>
+          <input class="form-input" type="text" id="signup-first" required placeholder="Vaše ime" autocomplete="given-name" />
+          <span class="form-error"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signup-last">Prezime</label>
+          <input class="form-input" type="text" id="signup-last" required placeholder="Vaše prezime" autocomplete="family-name" />
+          <span class="form-error"></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="signup-email">Email adresa</label>
+        <input class="form-input" type="email" id="signup-email" required placeholder="tvoj@email.com" autocomplete="email" />
+        <span class="form-error"></span>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="signup-password">Lozinka</label>
+        <input class="form-input" type="password" id="signup-password" required minlength="8" placeholder="Minimum 8 karaktera" autocomplete="new-password" />
+        <span class="form-error"></span>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="signup-confirm">Potvrdite lozinku</label>
+        <input class="form-input" type="password" id="signup-confirm" required placeholder="Ponovite lozinku" autocomplete="new-password" />
+        <span class="form-error"></span>
+      </div>
+      <button class="btn-primary auth-submit" type="submit">
+        Registruj se
+        <span class="btn-primary-arrow">↗</span>
+      </button>
+    </form>
+  </div>
+</section>

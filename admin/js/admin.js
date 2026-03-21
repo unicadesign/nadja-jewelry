@@ -1,0 +1,611 @@
+/* ─── ADMIN PANEL JS ─────────────────────────── */
+import { supabase } from '../js/modules/supabase.js';
+
+const PANELS = ['dashboard', 'products', 'orders', 'users'];
+
+// In-memory cache refreshed from Supabase
+let cachedProducts = [];
+let cachedOrders   = [];
+let cachedUsers    = [];
+
+async function loadComponent(name) {
+  const res  = await fetch(`components/${name}.html`);
+  const html = await res.text();
+  const slot = document.querySelector(`[data-component="${name}"]`);
+  if (slot) slot.outerHTML = html;
+}
+
+/* ── Data helpers (Supabase) ────────────────── */
+async function fetchProducts() {
+  const { data } = await supabase.from('products').select('*').order('created_at');
+  cachedProducts = data || [];
+  return cachedProducts;
+}
+async function fetchOrders() {
+  const { data } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
+  cachedOrders = data || [];
+  return cachedOrders;
+}
+async function fetchUsers() {
+  const { data } = await supabase.from('profiles').select('*').order('created_at');
+  cachedUsers = data || [];
+  return cachedUsers;
+}
+
+function getProducts() { return cachedProducts; }
+function getOrders()   { return cachedOrders; }
+function getUsers()    { return cachedUsers; }
+
+async function saveProduct(product) {
+  const { error } = await supabase.from('products').upsert(product, { onConflict: 'id' });
+  if (error) alert('Greška pri čuvanju: ' + error.message);
+  await fetchProducts();
+}
+async function deleteProduct(id) {
+  const { error } = await supabase.from('products').delete().eq('id', id);
+  if (error) alert('Greška pri brisanju: ' + error.message);
+  await fetchProducts();
+}
+
+/* ── Default care/shipping/specs ────────────── */
+const DEFAULT_CARE = {
+  intro: 'Porcelan i pečeno zlato su veoma trajni — više nego prevučeni nakit. Ali kao i svi fini komadi, malo pažnje produžava im vek.',
+  tips: [
+    'Skinite pre kupanja ili plivanja',
+    'Izbegavajte direktan kontakt sa parfemima i losionima',
+    'Čistite mekom suvom krpom',
+    'Čuvajte odvojeno da sprečite ogrebotine',
+    'Zlato neće potamneti niti izbledeti — pečeno je u peći, nije prevučeno'
+  ]
+};
+
+const DEFAULT_SHIPPING = [
+  { label: 'Obrada', text: '1–3 radna dana (svaki komad je pojedinačno umotan)' },
+  { label: 'EU dostava', text: '3–5 radnih dana · Besplatno iznad €120' },
+  { label: 'Međunarodno', text: '5–10 radnih dana · Praćena pošiljka' },
+  { label: 'Povraćaj', text: 'Besplatno u roku od 14 dana, nenošeno i u originalnom pakovanju' },
+  { label: 'Po meri', text: 'Porudžbine po meri su konačna prodaja' }
+];
+
+const DEFAULT_SPECS = {
+  goldPurity: '24k', goldMethod: 'Pečeno u peći', size: '', weight: '',
+  chain: 'Pozlaćen', madeIn: 'Zagreb', edition: 'Solstice', uniqueness: 'Jedinstven'
+};
+
+const DEFAULT_MATERIALS = [
+  { label: 'Privezak', text: 'Fini beli porcelan (staklast, neporozan nakon pečenja)' },
+  { label: 'Zlato', text: 'Tečno 24-karatno zlato, pečeno na 780°C — trajno spojeno sa glazurom' },
+  { label: 'Lanac', text: 'Pozlaćeni mesing, 14k zlato preko jezgra od sterling srebra' },
+  { label: 'Kopča', text: 'Karabiner, pozlaćen' },
+  { label: 'Dimenzije', text: '' }
+];
+
+function makeProduct(id, name, price, category, stock, imgFolder) {
+  return {
+    id, name, price, category, collection: 'Solstice Edit', stock, status: 'active',
+    shortDesc: '',
+    images: {
+      card: `../assets/products/${imgFolder}/card.jpg`,
+      gallery1: '', gallery2: '', gallery3: '', gallery4: '', story: ''
+    },
+    description: { para1: '', para2: '' },
+    materials: DEFAULT_MATERIALS.map(m => ({ ...m })),
+    specs: { ...DEFAULT_SPECS },
+    story: { title: '', para1: '', para2: '' },
+    care: { intro: DEFAULT_CARE.intro, tips: [...DEFAULT_CARE.tips] },
+    shipping: DEFAULT_SHIPPING.map(s => ({ ...s }))
+  };
+}
+
+function getDefaultProducts() {
+  return [
+    makeProduct('luna-pendant', 'Luna Pendant', 148, 'ogrlice', 3, 'luna-pendant'),
+    makeProduct('arc-earrings', 'Arc Earrings', 112, 'mindjuse', 2, 'arc-earrings'),
+    makeProduct('eclipse-pendant', 'Eclipse Pendant', 158, 'ogrlice', 5, 'eclipse-pendant'),
+    makeProduct('gilded-cuff', 'Gilded Cuff', 165, 'narukvice', 4, 'gilded-cuff'),
+    makeProduct('solstice-ring', 'Solstice Ring', 96, 'prstenje', 8, 'solstice-ring'),
+    makeProduct('dew-drop-necklace', 'Dew Drop Necklace', 134, 'ogrlice', 6, 'dew-drop-necklace'),
+    makeProduct('lumina-bracelet', 'Lumina Bracelet', 178, 'narukvice', 3, 'lumina-bracelet'),
+    makeProduct('crescent-studs', 'Crescent Studs', 89, 'mindjuse', 10, 'crescent-studs'),
+    makeProduct('void-pendant', 'Void Pendant', 142, 'ogrlice', 4, 'void-pendant'),
+    makeProduct('terra-ring', 'Terra Ring', 102, 'prstenje', 7, 'terra-ring'),
+    makeProduct('pebble-earrings', 'Pebble Earrings', 96, 'mindjuse', 5, 'pebble-earrings'),
+    makeProduct('wave-cuff', 'Wave Cuff', 145, 'narukvice', 3, 'wave-cuff'),
+  ];
+}
+
+const categoryMap = { ogrlice: 'Ogrlice', mindjuse: 'Minđuše', prstenje: 'Prstenje', narukvice: 'Narukvice' };
+const statusMap   = { active: 'Aktivan', draft: 'Nacrt', 'sold-out': 'Rasprodato' };
+const orderStatusMap = {
+  processing: { label: 'U obradi', class: 'admin-status--processing' },
+  shipped:    { label: 'Poslato',  class: 'admin-status--shipped' },
+  delivered:  { label: 'Isporučeno', class: 'admin-status--delivered' }
+};
+
+/* ── Panel switching ────────────────────────── */
+function initSidebar() {
+  const navItems = document.querySelectorAll('.admin-nav-item[data-panel]');
+
+  navItems.forEach(item => {
+    item.addEventListener('click', async () => {
+      const panel = item.dataset.panel;
+      navItems.forEach(n => n.classList.remove('active'));
+      item.classList.add('active');
+
+      PANELS.forEach(p => {
+        const el = document.getElementById(`panel-${p}`);
+        if (el) el.hidden = p !== panel;
+      });
+
+      if (panel === 'products')  { showProductList(); await fetchProducts(); renderProducts(); }
+      if (panel === 'dashboard') { await Promise.all([fetchProducts(), fetchOrders(), fetchUsers()]); renderDashboard(); }
+      if (panel === 'orders')    { await fetchOrders(); renderOrders(); }
+      if (panel === 'users')     { await fetchUsers(); renderUsers(); }
+    });
+  });
+}
+
+/* ── Dashboard ──────────────────────────────── */
+function renderDashboard() {
+  const orders   = getOrders();
+  const users    = getUsers();
+  const products = getProducts();
+  const revenue  = orders.reduce((sum, o) => sum + (o.total || 0), 0);
+
+  document.getElementById('stat-orders').textContent   = orders.length;
+  document.getElementById('stat-revenue').textContent   = `€ ${revenue}`;
+  document.getElementById('stat-products').textContent  = products.length;
+  document.getElementById('stat-users').textContent     = users.length;
+  document.getElementById('admin-date').textContent     = new Date().toLocaleDateString('sr-Latn-RS', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const tbody = document.getElementById('dashboard-orders-body');
+  if (!tbody) return;
+
+  if (orders.length === 0) {
+    tbody.innerHTML = '<tr class="admin-table-empty"><td colspan="5">Nema porudžbina</td></tr>';
+    return;
+  }
+
+  const recent = orders.slice(-5).reverse();
+  tbody.innerHTML = recent.map(o => {
+    const status = orderStatusMap[o.status] || orderStatusMap.processing;
+    const date   = new Date(o.date).toLocaleDateString('sr-Latn-RS');
+    const name   = o.shipping ? `${o.shipping.firstName} ${o.shipping.lastName}` : '—';
+    return `<tr>
+      <td><strong>#${o.id}</strong></td>
+      <td>${name}</td>
+      <td>€ ${o.total}</td>
+      <td><span class="admin-status ${status.class}">${status.label}</span></td>
+      <td>${date}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── Products — List view ───────────────────── */
+function showProductList() {
+  document.getElementById('products-list-view').hidden = false;
+  document.getElementById('products-form-view').hidden = true;
+}
+
+function showProductForm() {
+  document.getElementById('products-list-view').hidden = true;
+  document.getElementById('products-form-view').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderProducts() {
+  const products = getProducts();
+  const tbody = document.getElementById('products-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = products.map(p => {
+    const img = p.images?.card || p.image || '';
+    const statusClass = `admin-status--${p.status}`;
+    return `<tr>
+      <td><img class="admin-table-thumb" src="${img}" alt="${p.name}" /></td>
+      <td><strong>${p.name}</strong></td>
+      <td>€ ${p.price}</td>
+      <td>${categoryMap[p.category] || p.category}</td>
+      <td>${p.stock || 0}</td>
+      <td><span class="admin-status ${statusClass}">${statusMap[p.status] || p.status}</span></td>
+      <td>
+        <div class="admin-actions">
+          <button class="admin-btn-sm" data-edit="${p.id}">Izmeni</button>
+          <button class="admin-btn-sm admin-btn-sm--danger" data-delete="${p.id}">Obriši</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── Products — Form logic ──────────────────── */
+let editingProductId = null;
+
+/* ── Dynamic row helpers ────────────────────── */
+function addPairRow(container, label = '', text = '', labelPlaceholder = 'Naziv', textPlaceholder = 'Opis') {
+  const row = document.createElement('div');
+  row.className = 'dynamic-row';
+  row.innerHTML = `
+    <input class="admin-form-input material-label" value="${escHtml(label)}" placeholder="${labelPlaceholder}" />
+    <input class="admin-form-input material-text" value="${escHtml(text)}" placeholder="${textPlaceholder}" />
+    <button type="button" class="dynamic-row-remove" aria-label="Ukloni">✕</button>
+  `;
+  row.querySelector('.dynamic-row-remove').addEventListener('click', () => row.remove());
+  container.appendChild(row);
+}
+
+function addSingleRow(container, text = '', placeholder = '') {
+  const row = document.createElement('div');
+  row.className = 'dynamic-row';
+  row.innerHTML = `
+    <input class="admin-form-input dynamic-row-single" value="${escHtml(text)}" placeholder="${placeholder}" />
+    <button type="button" class="dynamic-row-remove" aria-label="Ukloni">✕</button>
+  `;
+  row.querySelector('.dynamic-row-remove').addEventListener('click', () => row.remove());
+  container.appendChild(row);
+}
+
+function collectPairRows(container) {
+  return [...container.querySelectorAll('.dynamic-row')].map(row => ({
+    label: row.querySelector('.material-label')?.value?.trim() || '',
+    text:  row.querySelector('.material-text')?.value?.trim() || ''
+  })).filter(r => r.label || r.text);
+}
+
+function collectSingleRows(container) {
+  return [...container.querySelectorAll('.dynamic-row')]
+    .map(row => row.querySelector('.dynamic-row-single')?.value?.trim() || '')
+    .filter(Boolean);
+}
+
+function escHtml(str) {
+  return (str || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ── Populate form ──────────────────────────── */
+function populateForm(product) {
+  const p = product || makeProduct('', '', 0, 'ogrlice', 10, '');
+
+  document.getElementById('prod-name').value       = p.name || '';
+  document.getElementById('prod-price').value      = p.price || '';
+  document.getElementById('prod-category').value   = p.category || 'ogrlice';
+  document.getElementById('prod-collection').value = p.collection || 'Solstice Edit';
+  document.getElementById('prod-stock').value      = p.stock ?? 10;
+  document.getElementById('prod-status').value     = p.status || 'active';
+  document.getElementById('prod-short-desc').value = p.shortDesc || '';
+
+  // Images
+  const imgKeys = ['card', 'gallery1', 'gallery2', 'gallery3', 'gallery4', 'story'];
+  imgKeys.forEach(key => {
+    const input = document.getElementById(`prod-img-${key}`);
+    if (input) input.value = p.images?.[key] || '';
+    updateImagePreview(key);
+  });
+
+  // Description
+  document.getElementById('prod-desc-1').value = p.description?.para1 || '';
+  document.getElementById('prod-desc-2').value = p.description?.para2 || '';
+
+  // Materials (dynamic)
+  const matContainer = document.getElementById('materials-rows');
+  matContainer.innerHTML = '';
+  (p.materials || DEFAULT_MATERIALS).forEach(m => addPairRow(matContainer, m.label, m.text, 'Naziv materijala', 'Opis materijala'));
+
+  // Specs (dynamic — now key/value pairs)
+  const specsContainer = document.getElementById('specs-rows');
+  specsContainer.innerHTML = '';
+  const specs = p.specs || DEFAULT_SPECS;
+  if (Array.isArray(specs)) {
+    specs.forEach(s => addPairRow(specsContainer, s.label, s.text, 'Specifikacija', 'Vrednost'));
+  } else {
+    // Convert old object format to array of pairs
+    const specPairs = [
+      { label: 'Čistoća zlata', text: specs.goldPurity || '24k' },
+      { label: 'Metoda pozlate', text: specs.goldMethod || 'Pečeno u peći' },
+      { label: 'Veličina', text: specs.size || '' },
+      { label: 'Težina', text: specs.weight || '' },
+      { label: 'Lanac', text: specs.chain || 'Pozlaćen' },
+      { label: 'Izrađeno u', text: specs.madeIn || 'Zagreb' },
+      { label: 'Kolekcija', text: specs.edition || 'Solstice' },
+      { label: 'Svaki komad', text: specs.uniqueness || 'Jedinstven' },
+    ];
+    specPairs.forEach(s => addPairRow(specsContainer, s.label, s.text, 'Specifikacija', 'Vrednost'));
+  }
+
+  // Story
+  document.getElementById('prod-story-title').value = p.story?.title || '';
+  document.getElementById('prod-story-1').value     = p.story?.para1 || '';
+  document.getElementById('prod-story-2').value     = p.story?.para2 || '';
+
+  // Care tips (dynamic single rows)
+  document.getElementById('care-intro').value = p.care?.intro || DEFAULT_CARE.intro;
+  const careContainer = document.getElementById('care-rows');
+  careContainer.innerHTML = '';
+  (p.care?.tips || DEFAULT_CARE.tips).forEach(tip => addSingleRow(careContainer, tip, 'Savet za negu'));
+
+  // Shipping (dynamic pair rows)
+  const shipContainer = document.getElementById('shipping-rows');
+  shipContainer.innerHTML = '';
+  (p.shipping || DEFAULT_SHIPPING).forEach(s => addPairRow(shipContainer, s.label, s.text, 'Naziv', 'Opis'));
+}
+
+/* ── Collect form data ──────────────────────── */
+function collectFormData() {
+  const name = document.getElementById('prod-name').value.trim();
+  const id   = editingProductId || name.toLowerCase().replace(/\s+/g, '-');
+
+  return {
+    id,
+    name,
+    price: parseFloat(document.getElementById('prod-price').value) || 0,
+    category: document.getElementById('prod-category').value,
+    collection: document.getElementById('prod-collection').value,
+    stock: parseInt(document.getElementById('prod-stock').value) || 0,
+    status: document.getElementById('prod-status').value,
+    shortDesc: document.getElementById('prod-short-desc').value,
+    images: {
+      card:     document.getElementById('prod-img-card').value,
+      gallery1: document.getElementById('prod-img-gallery1').value,
+      gallery2: document.getElementById('prod-img-gallery2').value,
+      gallery3: document.getElementById('prod-img-gallery3').value,
+      gallery4: document.getElementById('prod-img-gallery4').value,
+      story:    document.getElementById('prod-img-story').value,
+    },
+    description: {
+      para1: document.getElementById('prod-desc-1').value,
+      para2: document.getElementById('prod-desc-2').value,
+    },
+    materials: collectPairRows(document.getElementById('materials-rows')),
+    specs: collectPairRows(document.getElementById('specs-rows')),
+    story: {
+      title: document.getElementById('prod-story-title').value,
+      para1: document.getElementById('prod-story-1').value,
+      para2: document.getElementById('prod-story-2').value,
+    },
+    care: {
+      intro: document.getElementById('care-intro').value,
+      tips: collectSingleRows(document.getElementById('care-rows')),
+    },
+    shipping: collectPairRows(document.getElementById('shipping-rows')),
+  };
+}
+
+function updateImagePreview(key) {
+  const input   = document.getElementById(`prod-img-${key}`);
+  const preview = document.getElementById(`preview-${key}`);
+  if (!input || !preview) return;
+
+  const src = input.value.trim();
+  if (src) {
+    const img = document.createElement('img');
+    img.src = src.startsWith('../') ? src : `../${src}`;
+    img.alt = key;
+    img.onerror = () => {
+      preview.innerHTML = `<span class="image-slot-placeholder">✕</span>`;
+      preview.classList.remove('has-image');
+    };
+    img.onload = () => {
+      preview.innerHTML = '';
+      preview.appendChild(img);
+      preview.classList.add('has-image');
+    };
+  } else {
+    const placeholder = key === 'card' || key === 'story' ? '✦' : key.replace('gallery', '');
+    preview.innerHTML = `<span class="image-slot-placeholder">${placeholder}</span>`;
+    preview.classList.remove('has-image');
+  }
+}
+
+function initProductActions() {
+  // Table actions (edit/delete)
+  document.getElementById('products-body')?.addEventListener('click', (e) => {
+    const editBtn   = e.target.closest('[data-edit]');
+    const deleteBtn = e.target.closest('[data-delete]');
+
+    if (editBtn) {
+      const products = getProducts();
+      const product  = products.find(p => p.id === editBtn.dataset.edit);
+      if (product) {
+        editingProductId = product.id;
+        document.getElementById('product-form-title').textContent = 'Izmeni proizvod';
+        populateForm(product);
+        showProductForm();
+      }
+    }
+
+    if (deleteBtn) {
+      if (!confirm('Da li ste sigurni da želite da obrišete ovaj proizvod?')) return;
+      await deleteProduct(deleteBtn.dataset.delete);
+      renderProducts();
+      renderDashboard();
+    }
+  });
+
+  // Add product button
+  document.getElementById('add-product-btn')?.addEventListener('click', () => {
+    editingProductId = null;
+    document.getElementById('product-form-title').textContent = 'Dodaj proizvod';
+    populateForm(null);
+    showProductForm();
+  });
+
+  // Back / Cancel
+  document.getElementById('product-form-back')?.addEventListener('click', showProductList);
+  document.getElementById('product-form-cancel')?.addEventListener('click', showProductList);
+
+  // Form submit
+  document.getElementById('product-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = collectFormData();
+
+    await saveProduct(data);
+    showProductList();
+    renderProducts();
+    renderDashboard();
+    editingProductId = null;
+  });
+
+  // Dynamic row "add" buttons
+  document.getElementById('add-material-row')?.addEventListener('click', () => {
+    addPairRow(document.getElementById('materials-rows'), '', '', 'Naziv materijala', 'Opis materijala');
+  });
+  document.getElementById('add-spec-row')?.addEventListener('click', () => {
+    addPairRow(document.getElementById('specs-rows'), '', '', 'Specifikacija', 'Vrednost');
+  });
+  document.getElementById('add-care-row')?.addEventListener('click', () => {
+    addSingleRow(document.getElementById('care-rows'), '', 'Savet za negu');
+  });
+  document.getElementById('add-shipping-row')?.addEventListener('click', () => {
+    addPairRow(document.getElementById('shipping-rows'), '', '', 'Naziv', 'Opis');
+  });
+
+  // Image preview on input change
+  document.querySelectorAll('.image-slot-input').forEach(input => {
+    input.addEventListener('change', () => {
+      const key = input.closest('.image-slot')?.dataset.imageKey;
+      if (key) updateImagePreview(key);
+    });
+    input.addEventListener('blur', () => {
+      const key = input.closest('.image-slot')?.dataset.imageKey;
+      if (key) updateImagePreview(key);
+    });
+  });
+}
+
+/* ── Form sections (accordion) ──────────────── */
+function initFormSections() {
+  document.querySelectorAll('.form-section-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const section = header.closest('.form-section');
+      const body    = section.querySelector('.form-section-body');
+      const icon    = section.querySelector('.form-section-icon');
+      const isOpen  = section.classList.contains('open');
+
+      if (isOpen) {
+        section.classList.remove('open');
+        body.hidden = true;
+        icon.textContent = '+';
+      } else {
+        section.classList.add('open');
+        body.hidden = false;
+        icon.textContent = '−';
+      }
+    });
+  });
+}
+
+/* ── Orders ─────────────────────────────────── */
+function renderOrders() {
+  const orders = getOrders();
+  const tbody  = document.getElementById('orders-body');
+  if (!tbody) return;
+
+  if (orders.length === 0) {
+    tbody.innerHTML = '<tr class="admin-table-empty"><td colspan="6">Nema porudžbina</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = orders.slice().reverse().map(o => {
+    const name   = o.shipping ? `${o.shipping.firstName} ${o.shipping.lastName}` : '—';
+    const items  = (o.items || []).map(i => i.name).join(', ');
+    const date   = new Date(o.date).toLocaleDateString('sr-Latn-RS');
+
+    return `<tr>
+      <td><strong>#${o.id}</strong></td>
+      <td>${name}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${items}</td>
+      <td>€ ${o.total}</td>
+      <td>
+        <select class="admin-status-select" data-order-id="${o.id}">
+          <option value="processing" ${o.status === 'processing' ? 'selected' : ''}>U obradi</option>
+          <option value="shipped" ${o.status === 'shipped' ? 'selected' : ''}>Poslato</option>
+          <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>Isporučeno</option>
+        </select>
+      </td>
+      <td>${date}</td>
+    </tr>`;
+  }).join('');
+}
+
+function initOrderActions() {
+  document.getElementById('orders-body')?.addEventListener('change', async (e) => {
+    const select = e.target.closest('.admin-status-select');
+    if (!select) return;
+
+    const orderId = parseInt(select.dataset.orderId);
+    await supabase.from('orders').update({ status: select.value }).eq('id', orderId);
+    await fetchOrders();
+  });
+}
+
+/* ── Users ──────────────────────────────────── */
+function renderUsers() {
+  const users  = getUsers();
+  const orders = getOrders();
+  const tbody  = document.getElementById('users-body');
+  if (!tbody) return;
+
+  if (users.length === 0) {
+    tbody.innerHTML = '<tr class="admin-table-empty"><td colspan="4">Nema registrovanih korisnika</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = users.map(u => {
+    const orderCount = orders.filter(o => o.userId === u.id).length;
+    const joined     = new Date(u.joinedDate).toLocaleDateString('sr-Latn-RS');
+    return `<tr>
+      <td><strong>${u.firstName} ${u.lastName}</strong></td>
+      <td>${u.email}</td>
+      <td>${orderCount}</td>
+      <td>${joined}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── Init ───────────────────────────────────── */
+async function init() {
+  // Auth guard — must be logged in AND admin
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    window.location.href = '../auth.html';
+    return;
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('is_admin')
+    .eq('id', session.user.id)
+    .single();
+
+  if (!profile?.is_admin) {
+    window.location.href = '../index.html';
+    return;
+  }
+
+  await loadComponent('admin-sidebar');
+
+  const main   = document.getElementById('admin-main');
+  const panels = ['admin-dashboard', 'admin-products', 'admin-orders', 'admin-users'];
+
+  for (const name of panels) {
+    const res  = await fetch(`components/${name}.html`);
+    const html = await res.text();
+    const slot = main.querySelector(`[data-component="${name}"]`);
+    if (slot) {
+      slot.outerHTML = html;
+    } else {
+      main.insertAdjacentHTML('beforeend', html);
+    }
+  }
+
+  // Fetch all data from Supabase
+  await Promise.all([fetchProducts(), fetchOrders(), fetchUsers()]);
+
+  initSidebar();
+  initProductActions();
+  initFormSections();
+  initOrderActions();
+  renderDashboard();
+}
+
+init();

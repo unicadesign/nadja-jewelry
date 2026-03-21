@@ -1,11 +1,12 @@
-import { initCursor }     from './modules/cursor.js';
+import { initCursor }      from './modules/cursor.js';
 import { initScrollReveal } from './modules/scroll-reveal.js';
 import { initNav }          from './modules/nav.js';
 import { initNewsletter }   from './modules/newsletter.js';
 import { initHeroVideo }    from './modules/hero-video.js';
+import { initCartDrawer }   from './modules/cart-drawer.js';
 
 const COMPONENTS = [
-  'nav', 'hero', 'marquee', 'about', 'collections',
+  'cart-drawer', 'nav', 'hero', 'marquee', 'about', 'collections',
   'gold-feature', 'process', 'testimonials', 'newsletter', 'footer'
 ];
 
@@ -23,6 +24,7 @@ async function init() {
   initNav();
   initNewsletter();
   initHeroVideo();
+  initCartDrawer();
 }
 
 init();

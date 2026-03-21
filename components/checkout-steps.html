@@ -1,0 +1,168 @@
+<section class="checkout-section">
+  <div class="section-inner">
+
+    <!-- Progress bar -->
+    <div class="checkout-progress">
+      <div class="checkout-step-indicator active" data-step="1">
+        <span class="step-dot">1</span>
+        <span class="step-label">Korpa</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="checkout-step-indicator" data-step="2">
+        <span class="step-dot">2</span>
+        <span class="step-label">Dostava</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="checkout-step-indicator" data-step="3">
+        <span class="step-dot">3</span>
+        <span class="step-label">Potvrda</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Korpa -->
+    <div class="checkout-panel" id="checkout-step-1">
+      <h2 class="checkout-panel-title">Tvoja korpa</h2>
+      <div class="checkout-cart" id="checkout-cart">
+        <!-- Populated by JS -->
+      </div>
+      <div class="checkout-cart-empty" id="checkout-empty" hidden>
+        <span class="checkout-empty-icon">◯</span>
+        <p>Korpa je prazna</p>
+        <a href="products.html" class="btn-ghost">Istraži kolekcije →</a>
+      </div>
+      <div class="checkout-summary" id="checkout-summary-1">
+        <div class="checkout-summary-row">
+          <span>Ukupno proizvodi</span>
+          <span id="checkout-subtotal">€ 0</span>
+        </div>
+        <div class="checkout-summary-row">
+          <span>Dostava</span>
+          <span id="checkout-shipping-cost">Besplatno</span>
+        </div>
+        <div class="checkout-summary-row checkout-summary-total">
+          <span>Ukupno</span>
+          <span id="checkout-total-1">€ 0</span>
+        </div>
+        <button class="btn-primary checkout-next" id="next-to-step-2">
+          Nastavi na dostavu
+          <span class="btn-primary-arrow">↗</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2: Dostava -->
+    <div class="checkout-panel" id="checkout-step-2" hidden>
+      <h2 class="checkout-panel-title">Podaci za dostavu</h2>
+      <form class="checkout-form" id="shipping-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="ship-first">Ime</label>
+            <input class="form-input" type="text" id="ship-first" required autocomplete="given-name" />
+            <span class="form-error"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ship-last">Prezime</label>
+            <input class="form-input" type="text" id="ship-last" required autocomplete="family-name" />
+            <span class="form-error"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ship-email">Email</label>
+          <input class="form-input" type="email" id="ship-email" required autocomplete="email" />
+          <span class="form-error"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ship-phone">Telefon</label>
+          <input class="form-input" type="tel" id="ship-phone" required placeholder="+381..." autocomplete="tel" />
+          <span class="form-error"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ship-address">Adresa</label>
+          <input class="form-input" type="text" id="ship-address" required placeholder="Ulica i broj" autocomplete="street-address" />
+          <span class="form-error"></span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="ship-city">Grad</label>
+            <input class="form-input" type="text" id="ship-city" required autocomplete="address-level2" />
+            <span class="form-error"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ship-zip">Poštanski broj</label>
+            <input class="form-input" type="text" id="ship-zip" required autocomplete="postal-code" />
+            <span class="form-error"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ship-country">Država</label>
+          <input class="form-input" type="text" id="ship-country" required value="Srbija" autocomplete="country-name" />
+          <span class="form-error"></span>
+        </div>
+
+        <div class="checkout-payment-note">
+          <span class="checkout-payment-icon">◈</span>
+          <div>
+            <strong>Plaćanje pouzećem (COD)</strong>
+            <p>Plaćate kuriru prilikom preuzimanja paketa.</p>
+          </div>
+        </div>
+
+        <div class="checkout-form-actions">
+          <button type="button" class="btn-ghost checkout-back" id="back-to-step-1">← Nazad na korpu</button>
+          <button type="submit" class="btn-primary checkout-next">
+            Nastavi na potvrdu
+            <span class="btn-primary-arrow">↗</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Step 3: Potvrda -->
+    <div class="checkout-panel" id="checkout-step-3" hidden>
+      <h2 class="checkout-panel-title">Potvrda porudžbine</h2>
+
+      <div class="confirm-section">
+        <div class="confirm-label">Proizvodi</div>
+        <div class="confirm-items" id="confirm-items"></div>
+      </div>
+
+      <div class="confirm-section">
+        <div class="confirm-label">Adresa za dostavu</div>
+        <div class="confirm-address" id="confirm-address"></div>
+      </div>
+
+      <div class="confirm-section">
+        <div class="confirm-label">Način plaćanja</div>
+        <div class="confirm-payment">Plaćanje pouzećem (COD)</div>
+      </div>
+
+      <div class="checkout-summary confirm-total">
+        <div class="checkout-summary-row checkout-summary-total">
+          <span>Ukupno za plaćanje</span>
+          <span id="checkout-total-3">€ 0</span>
+        </div>
+      </div>
+
+      <div class="checkout-form-actions">
+        <button class="btn-ghost checkout-back" id="back-to-step-2">← Izmeni podatke</button>
+        <button class="btn-primary checkout-confirm" id="confirm-order">
+          Potvrdi porudžbinu
+          <span class="btn-primary-arrow">↗</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Success state -->
+    <div class="checkout-panel checkout-success" id="checkout-success" hidden>
+      <div class="checkout-success-icon">✦</div>
+      <h2 class="checkout-success-title">Hvala na porudžbini!</h2>
+      <p class="checkout-success-sub">Vaša porudžbina <strong id="success-order-id">#0000</strong> je primljena.</p>
+      <p class="checkout-success-note">Poslaćemo vam email sa detaljima i praćenjem pošiljke.</p>
+      <a href="products.html" class="btn-primary checkout-success-btn">
+        Nastavi sa kupovinom
+        <span class="btn-primary-arrow">↗</span>
+      </a>
+    </div>
+
+  </div>
+</section>

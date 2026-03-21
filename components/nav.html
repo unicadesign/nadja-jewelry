@@ -1,16 +1,26 @@
 <nav class="site-nav">
   <a href="index.html" class="nav-logo">
-    <img src="assets/header-logo.png" alt="Nadja Porcelain Design" class="nav-logo-img" />
+    <img src="assets/logo-nav.png" alt="Nadja Porcelain Design" class="nav-logo-img" />
   </a>
   <ul class="nav-links">
     <li><a href="products.html">Kolekcije</a></li>
-    <li><a href="product.html">Proizvod</a></li>
     <li><a href="#craft">Zanat</a></li>
     <li><a href="#about">Naša priča</a></li>
-    <li><a href="#bespoke">Po meri</a></li>
   </ul>
-  <a href="products.html" class="nav-cta">
-    Kupuj odmah
-    <span class="nav-cta-icon">↗</span>
-  </a>
+  <div class="nav-actions">
+    <button class="nav-cart-btn" id="cart-toggle" aria-label="Otvori korpu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      <span class="nav-cart-count" id="nav-cart-count" hidden>0</span>
+    </button>
+    <a href="admin/index.html" class="nav-admin-link" id="nav-admin-link" hidden>Admin</a>
+    <a href="auth.html" class="nav-auth-link" id="nav-auth-link">Prijava</a>
+    <a href="products.html" class="nav-cta">
+      Kupuj odmah
+      <span class="nav-cta-icon">↗</span>
+    </a>
+  </div>
 </nav>

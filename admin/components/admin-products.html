@@ -1,0 +1,249 @@
+<div class="admin-panel" id="panel-products" hidden>
+
+  <!-- ── LIST VIEW ──────────────────────────── -->
+  <div id="products-list-view">
+    <div class="admin-panel-header">
+      <h1 class="admin-panel-title">Proizvodi</h1>
+      <button class="admin-btn-primary" id="add-product-btn">+ Dodaj proizvod</button>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table" id="products-table">
+        <thead>
+          <tr>
+            <th>Slika</th>
+            <th>Naziv</th>
+            <th>Cena</th>
+            <th>Kategorija</th>
+            <th>Stanje</th>
+            <th>Status</th>
+            <th>Akcije</th>
+          </tr>
+        </thead>
+        <tbody id="products-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── FORM VIEW ──────────────────────────── -->
+  <div id="products-form-view" hidden>
+    <div class="admin-panel-header">
+      <button class="admin-btn-ghost" id="product-form-back">← Nazad na listu</button>
+      <h1 class="admin-panel-title" id="product-form-title">Dodaj proizvod</h1>
+    </div>
+
+    <form class="admin-product-form" id="product-form">
+
+      <!-- Section 1: Basic Info -->
+      <div class="form-section open">
+        <button type="button" class="form-section-header">
+          <span>Osnovne informacije</span>
+          <span class="form-section-icon">−</span>
+        </button>
+        <div class="form-section-body">
+          <div class="admin-form-group">
+            <label class="admin-form-label">Naziv proizvoda *</label>
+            <input class="admin-form-input" type="text" id="prod-name" required placeholder="npr. Luna Pendant" />
+          </div>
+          <div class="admin-form-row">
+            <div class="admin-form-group">
+              <label class="admin-form-label">Cena (€) *</label>
+              <input class="admin-form-input" type="number" id="prod-price" required placeholder="148" />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Kategorija</label>
+              <select class="admin-form-input" id="prod-category">
+                <option value="ogrlice">Ogrlice</option>
+                <option value="mindjuse">Minđuše</option>
+                <option value="prstenje">Prstenje</option>
+                <option value="narukvice">Narukvice</option>
+              </select>
+            </div>
+          </div>
+          <div class="admin-form-row">
+            <div class="admin-form-group">
+              <label class="admin-form-label">Kolekcija</label>
+              <input class="admin-form-input" type="text" id="prod-collection" value="Solstice Edit" />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Stanje na lageru</label>
+              <input class="admin-form-input" type="number" id="prod-stock" value="10" />
+            </div>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label">Status</label>
+            <select class="admin-form-input" id="prod-status">
+              <option value="active">Aktivan</option>
+              <option value="draft">Nacrt</option>
+              <option value="sold-out">Rasprodato</option>
+            </select>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label">Kratak opis (hero sekcija)</label>
+            <textarea class="admin-form-input admin-form-textarea" id="prod-short-desc" rows="3" placeholder="Opis koji se prikazuje na stranici proizvoda pored slike..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Images -->
+      <div class="form-section open">
+        <button type="button" class="form-section-header">
+          <span>Slike proizvoda</span>
+          <span class="form-section-icon">−</span>
+        </button>
+        <div class="form-section-body">
+          <p class="form-section-hint">Unesite putanje do slika. Pogledajte <a href="../image-instruction.md" target="_blank">uputstvo za slike</a> za detalje.</p>
+          <div class="image-grid">
+
+            <div class="image-slot" data-image-key="card">
+              <div class="image-slot-preview" style="aspect-ratio:4/5;" id="preview-card">
+                <span class="image-slot-placeholder">✦</span>
+              </div>
+              <div class="image-slot-specs">1200 × 1500px · 4:5 · JPG</div>
+              <label class="image-slot-label">Glavna slika (katalog)</label>
+              <input class="admin-form-input image-slot-input" type="text" id="prod-img-card" placeholder="assets/products/ime/card.jpg" />
+            </div>
+
+            <div class="image-slot" data-image-key="gallery1">
+              <div class="image-slot-preview" style="aspect-ratio:3/4;" id="preview-gallery1">
+                <span class="image-slot-placeholder">1</span>
+              </div>
+              <div class="image-slot-specs">1200 × 1600px · 3:4 · JPG</div>
+              <label class="image-slot-label">Galerija — pogled spreda</label>
+              <input class="admin-form-input image-slot-input" type="text" id="prod-img-gallery1" placeholder="assets/products/ime/gallery-1.jpg" />
+            </div>
+
+            <div class="image-slot" data-image-key="gallery2">
+              <div class="image-slot-preview" style="aspect-ratio:3/4;" id="preview-gallery2">
+                <span class="image-slot-placeholder">2</span>
+              </div>
+              <div class="image-slot-specs">1200 × 1600px · 3:4 · JPG</div>
+              <label class="image-slot-label">Galerija — detalj zlata</label>
+              <input class="admin-form-input image-slot-input" type="text" id="prod-img-gallery2" placeholder="assets/products/ime/gallery-2.jpg" />
+            </div>
+
+            <div class="image-slot" data-image-key="gallery3">
+              <div class="image-slot-preview" style="aspect-ratio:3/4;" id="preview-gallery3">
+                <span class="image-slot-placeholder">3</span>
+              </div>
+              <div class="image-slot-specs">1200 × 1600px · 3:4 · JPG</div>
+              <label class="image-slot-label">Galerija — na osobi</label>
+              <input class="admin-form-input image-slot-input" type="text" id="prod-img-gallery3" placeholder="assets/products/ime/gallery-3.jpg" />
+            </div>
+
+            <div class="image-slot" data-image-key="gallery4">
+              <div class="image-slot-preview" style="aspect-ratio:3/4;" id="preview-gallery4">
+                <span class="image-slot-placeholder">4</span>
+              </div>
+              <div class="image-slot-specs">1200 × 1600px · 3:4 · JPG</div>
+              <label class="image-slot-label">Galerija — pozadina</label>
+              <input class="admin-form-input image-slot-input" type="text" id="prod-img-gallery4" placeholder="assets/products/ime/gallery-4.jpg" />
+            </div>
+
+            <div class="image-slot" data-image-key="story">
+              <div class="image-slot-preview image-slot-preview--landscape" style="aspect-ratio:7/5;" id="preview-story">
+                <span class="image-slot-placeholder">✦</span>
+              </div>
+              <div class="image-slot-specs">1400 × 1000px · 7:5 · JPG</div>
+              <label class="image-slot-label">Priča o proizvodu</label>
+              <input class="admin-form-input image-slot-input" type="text" id="prod-img-story" placeholder="assets/products/ime/story.jpg" />
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Detailed Description -->
+      <div class="form-section">
+        <button type="button" class="form-section-header">
+          <span>Detaljan opis</span>
+          <span class="form-section-icon">+</span>
+        </button>
+        <div class="form-section-body" hidden>
+          <div class="admin-form-group">
+            <label class="admin-form-label">Opis — paragraf 1</label>
+            <textarea class="admin-form-input admin-form-textarea" id="prod-desc-1" rows="4" placeholder="Detaljniji opis proizvoda za accordion sekciju..."></textarea>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label">Opis — paragraf 2</label>
+            <textarea class="admin-form-input admin-form-textarea" id="prod-desc-2" rows="4" placeholder="Nastavak opisa — proces izrade, unikatnost..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Materials (dynamic rows) -->
+      <div class="form-section">
+        <button type="button" class="form-section-header">
+          <span>Materijali i sastav</span>
+          <span class="form-section-icon">+</span>
+        </button>
+        <div class="form-section-body" hidden>
+          <div class="dynamic-rows" id="materials-rows"></div>
+          <button type="button" class="admin-btn-add-row" id="add-material-row">+ Dodaj materijal</button>
+        </div>
+      </div>
+
+      <!-- Section 5: Specs (dynamic rows) -->
+      <div class="form-section">
+        <button type="button" class="form-section-header">
+          <span>Specifikacije</span>
+          <span class="form-section-icon">+</span>
+        </button>
+        <div class="form-section-body" hidden>
+          <div class="dynamic-rows" id="specs-rows"></div>
+          <button type="button" class="admin-btn-add-row" id="add-spec-row">+ Dodaj specifikaciju</button>
+        </div>
+      </div>
+
+      <!-- Section 6: Story -->
+      <div class="form-section">
+        <button type="button" class="form-section-header">
+          <span>Priča o proizvodu</span>
+          <span class="form-section-icon">+</span>
+        </button>
+        <div class="form-section-body" hidden>
+          <div class="admin-form-group">
+            <label class="admin-form-label">Naslov priče</label>
+            <input class="admin-form-input" id="prod-story-title" placeholder="Jedna četkica, jedna sesija, nema druge šanse" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label">Priča — paragraf 1</label>
+            <textarea class="admin-form-input admin-form-textarea" id="prod-story-1" rows="4" placeholder="Proces izrade ovog komada..."></textarea>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label">Priča — paragraf 2</label>
+            <textarea class="admin-form-input admin-form-textarea" id="prod-story-2" rows="4" placeholder="Nastavak priče..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 7: Care & Shipping (dynamic rows) -->
+      <div class="form-section">
+        <button type="button" class="form-section-header">
+          <span>Nega i dostava</span>
+          <span class="form-section-icon">+</span>
+        </button>
+        <div class="form-section-body" hidden>
+          <div class="admin-form-group">
+            <label class="admin-form-label">Uputstvo za negu — uvod</label>
+            <textarea class="admin-form-input admin-form-textarea" id="care-intro" rows="2"></textarea>
+          </div>
+          <label class="admin-form-label">Saveti za negu</label>
+          <div class="dynamic-rows" id="care-rows"></div>
+          <button type="button" class="admin-btn-add-row" id="add-care-row">+ Dodaj savet</button>
+
+          <label class="admin-form-label" style="margin-top:28px;">Dostava i povraćaj</label>
+          <div class="dynamic-rows" id="shipping-rows"></div>
+          <button type="button" class="admin-btn-add-row" id="add-shipping-row">+ Dodaj stavku</button>
+        </div>
+      </div>
+
+      <!-- Form footer -->
+      <div class="admin-product-form-footer">
+        <button type="button" class="admin-btn-ghost" id="product-form-cancel">Otkaži</button>
+        <button type="submit" class="admin-btn-primary">Sačuvaj proizvod</button>
+      </div>
+
+    </form>
+  </div>
+
+</div>

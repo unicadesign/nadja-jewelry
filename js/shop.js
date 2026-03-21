@@ -1,8 +1,9 @@
 import { initCursor }      from './modules/cursor.js';
 import { initScrollReveal } from './modules/scroll-reveal.js';
 import { initNav }          from './modules/nav.js';
+import { initCartDrawer }   from './modules/cart-drawer.js';
 
-const COMPONENTS = ['nav', 'products-listing', 'newsletter', 'footer'];
+const COMPONENTS = ['cart-drawer', 'nav', 'products-listing', 'newsletter', 'footer'];
 
 async function loadComponent(name) {
   const res  = await fetch(`components/${name}.html`);
@@ -16,6 +17,7 @@ async function init() {
   initScrollReveal();
   initCursor();
   initNav();
+  initCartDrawer();
   initShopFilters();
 }
 
@@ -32,13 +34,11 @@ function initShopFilters() {
   let activeFilter = 'all';
   let activeSort   = 'default';
 
-  // Store original DOM order for "default" sort
   const allCards = () => [...grid.querySelectorAll('.shop-card')];
 
   function applyFilterSort() {
     const cards = allCards();
 
-    // Sort
     const sorted = [...cards].sort((a, b) => {
       if (activeSort === 'price-asc')  return +a.dataset.price - +b.dataset.price;
       if (activeSort === 'price-desc') return +b.dataset.price - +a.dataset.price;
@@ -47,14 +47,13 @@ function initShopFilters() {
     });
     sorted.forEach(c => grid.appendChild(c));
 
-    // Filter + animate in
     let visible = 0;
     sorted.forEach((card, i) => {
       const match = activeFilter === 'all' || card.dataset.category === activeFilter;
 
       if (match) {
         card.classList.remove('is-hidden', 'filter-entering');
-        void card.offsetWidth; // reflow trigger
+        void card.offsetWidth;
         card.style.animationDelay = `${i * 28}ms`;
         card.classList.add('filter-entering');
         visible++;
@@ -68,7 +67,6 @@ function initShopFilters() {
     if (emptyEl) emptyEl.hidden = visible > 0;
   }
 
-  // Tab clicks
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       tabs.forEach(t => t.classList.remove('active'));
@@ -78,7 +76,6 @@ function initShopFilters() {
     });
   });
 
-  // Sort change
   if (sortSel) {
     sortSel.addEventListener('change', () => {
       activeSort = sortSel.value;
@@ -86,7 +83,6 @@ function initShopFilters() {
     });
   }
 
-  // Empty state reset
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       tabs.forEach(t => t.classList.remove('active'));

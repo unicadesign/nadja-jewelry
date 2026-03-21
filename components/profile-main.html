@@ -1,0 +1,126 @@
+<section class="profile-section">
+  <div class="section-inner">
+    <div class="profile-layout">
+
+      <!-- Sidebar -->
+      <aside class="profile-sidebar">
+        <div class="profile-avatar">
+          <span class="profile-avatar-initial" id="profile-avatar-initial">N</span>
+        </div>
+        <div class="profile-sidebar-name" id="profile-sidebar-name">Korisnik</div>
+        <div class="profile-sidebar-email" id="profile-sidebar-email">email@email.com</div>
+        <nav class="profile-nav">
+          <button class="profile-nav-item active" data-section="profil">
+            <span class="profile-nav-icon">◯</span> Moj profil
+          </button>
+          <button class="profile-nav-item" data-section="porudzbine">
+            <span class="profile-nav-icon">◈</span> Moje porudžbine
+          </button>
+          <button class="profile-nav-item" data-section="podesavanja">
+            <span class="profile-nav-icon">✦</span> Podešavanja
+          </button>
+          <button class="profile-nav-item profile-nav-logout" id="profile-logout">
+            <span class="profile-nav-icon">↗</span> Odjavi se
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Content panels -->
+      <div class="profile-content">
+
+        <!-- Panel: Moj profil -->
+        <div class="profile-panel" id="panel-profil">
+          <h2 class="profile-panel-title">Moj profil</h2>
+          <form class="profile-form" id="profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="prof-first">Ime</label>
+                <input class="form-input" type="text" id="prof-first" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof-last">Prezime</label>
+                <input class="form-input" type="text" id="prof-last" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prof-email">Email</label>
+              <input class="form-input" type="email" id="prof-email" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prof-phone">Telefon</label>
+              <input class="form-input" type="tel" id="prof-phone" placeholder="+381..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="prof-address">Adresa</label>
+              <input class="form-input" type="text" id="prof-address" placeholder="Ulica i broj" />
+            </div>
+            <button class="btn-primary profile-save" type="submit">
+              Sačuvaj izmene
+              <span class="btn-primary-arrow">↗</span>
+            </button>
+            <div class="profile-toast" id="profile-toast" hidden>
+              <span class="profile-toast-icon">✦</span> Profil uspešno ažuriran
+            </div>
+          </form>
+        </div>
+
+        <!-- Panel: Moje porudžbine -->
+        <div class="profile-panel" id="panel-porudzbine" hidden>
+          <h2 class="profile-panel-title">Moje porudžbine</h2>
+          <div class="orders-list" id="orders-list">
+            <div class="orders-empty">
+              <span class="orders-empty-icon">◯</span>
+              <p>Nemate još nijednu porudžbinu</p>
+              <a href="products.html" class="btn-ghost">Istraži kolekcije →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Podešavanja -->
+        <div class="profile-panel" id="panel-podesavanja" hidden>
+          <h2 class="profile-panel-title">Podešavanja</h2>
+
+          <div class="settings-group">
+            <div class="settings-label">Newsletter</div>
+            <label class="settings-toggle">
+              <input type="checkbox" id="settings-newsletter" checked />
+              <span class="settings-toggle-track"></span>
+              <span class="settings-toggle-text">Primaj obaveštenja o novim kolekcijama</span>
+            </label>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-label">Promena lozinke</div>
+            <form id="password-form">
+              <div class="form-group">
+                <label class="form-label" for="pw-current">Trenutna lozinka</label>
+                <input class="form-input" type="password" id="pw-current" />
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pw-new">Nova lozinka</label>
+                <input class="form-input" type="password" id="pw-new" minlength="8" placeholder="Minimum 8 karaktera" />
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pw-confirm">Potvrdite novu lozinku</label>
+                <input class="form-input" type="password" id="pw-confirm" />
+                <span class="form-error"></span>
+              </div>
+              <button class="btn-primary" type="submit">
+                Promeni lozinku
+                <span class="btn-primary-arrow">↗</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="settings-group settings-danger">
+            <div class="settings-label">Zona opasnosti</div>
+            <button class="btn-danger" id="delete-account">Obriši nalog</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>

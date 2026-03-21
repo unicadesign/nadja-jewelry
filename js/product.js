@@ -1,8 +1,11 @@
 import { initCursor }      from './modules/cursor.js';
 import { initScrollReveal } from './modules/scroll-reveal.js';
 import { initNav }          from './modules/nav.js';
+import { initCartDrawer }   from './modules/cart-drawer.js';
+import { addItem }          from './modules/cart.js';
 
 const COMPONENTS = [
+  'cart-drawer',
   'nav',
   'product-breadcrumb',
   'product-hero',
@@ -66,7 +69,7 @@ function initQuantity() {
   });
 
   plusBtn.addEventListener('click', () => {
-    if (qty < 3) {          // max = stock (3)
+    if (qty < 3) {
       qty++;
       qtyValue.textContent = qty;
     }
@@ -79,15 +82,26 @@ function initAddToBag() {
   if (!btn || !toast) return;
 
   btn.addEventListener('click', () => {
-    btn.disabled = true;
-    btn.querySelector('.btn-add-label').textContent = 'Added ✦';
+    // Gather product data from DOM
+    const name  = document.querySelector('.product-name')?.textContent || 'Proizvod';
+    const price = parseFloat(document.querySelector('.product-price')?.textContent?.replace(/[^0-9.]/g, '')) || 0;
+    const image = document.querySelector('.gallery-main-img.active')?.src || '';
+    const qty   = parseInt(document.getElementById('qty-value')?.textContent) || 1;
+    const chain = document.querySelector('.option-pill.active[data-option="chain"]')?.dataset?.value || '';
+    const id    = name.toLowerCase().replace(/\s+/g, '-');
 
+    // Add to cart
+    addItem({ id, name, price, image, qty, options: chain ? { chain } : {} });
+
+    // UI feedback
+    btn.disabled = true;
+    btn.querySelector('.btn-add-label').textContent = 'Dodato ✦';
     toast.classList.add('visible');
 
     setTimeout(() => {
       toast.classList.remove('visible');
       btn.disabled = false;
-      btn.querySelector('.btn-add-label').textContent = 'Add to bag';
+      btn.querySelector('.btn-add-label').textContent = 'Dodaj u korpu';
     }, 3000);
   });
 }
@@ -100,7 +114,7 @@ function initWishlist() {
     btn.classList.toggle('active');
     btn.setAttribute(
       'aria-label',
-      btn.classList.contains('active') ? 'Remove from wishlist' : 'Save to wishlist'
+      btn.classList.contains('active') ? 'Ukloni sa liste želja' : 'Sačuvaj u listu želja'
     );
   });
 }
@@ -113,7 +127,6 @@ function initAccordion() {
       const icon   = trigger.querySelector('.accordion-icon');
       const isOpen = item.classList.contains('open');
 
-      // Close all
       document.querySelectorAll('.accordion-item').forEach(i => {
         i.classList.remove('open');
         i.querySelector('.accordion-body').hidden = true;
@@ -121,7 +134,6 @@ function initAccordion() {
         i.querySelector('.accordion-icon').textContent = '+';
       });
 
-      // Open clicked if it was closed
       if (!isOpen) {
         item.classList.add('open');
         body.hidden = false;
@@ -138,6 +150,7 @@ async function init() {
   initScrollReveal();
   initCursor();
   initNav();
+  initCartDrawer();
   initGallery();
   initOptions();
   initQuantity();

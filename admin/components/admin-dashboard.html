@@ -1,0 +1,53 @@
+<div class="admin-panel" id="panel-dashboard">
+  <div class="admin-panel-header">
+    <h1 class="admin-panel-title">Dashboard</h1>
+    <span class="admin-panel-date" id="admin-date"></span>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="stat-cards">
+    <div class="stat-card">
+      <div class="stat-card-label">Porudžbine</div>
+      <div class="stat-card-value" id="stat-orders">0</div>
+      <div class="stat-card-sub">Ukupno</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Prihod</div>
+      <div class="stat-card-value" id="stat-revenue">€ 0</div>
+      <div class="stat-card-sub">Ukupno</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Proizvodi</div>
+      <div class="stat-card-value" id="stat-products">12</div>
+      <div class="stat-card-sub">Aktivno</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Korisnici</div>
+      <div class="stat-card-value" id="stat-users">0</div>
+      <div class="stat-card-sub">Registrovano</div>
+    </div>
+  </div>
+
+  <!-- Recent orders table -->
+  <div class="admin-table-section">
+    <h2 class="admin-section-title">Poslednje porudžbine</h2>
+    <div class="admin-table-wrap">
+      <table class="admin-table" id="dashboard-orders-table">
+        <thead>
+          <tr>
+            <th>Porudžbina</th>
+            <th>Kupac</th>
+            <th>Ukupno</th>
+            <th>Status</th>
+            <th>Datum</th>
+          </tr>
+        </thead>
+        <tbody id="dashboard-orders-body">
+          <tr class="admin-table-empty">
+            <td colspan="5">Nema porudžbina</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -207,7 +207,9 @@
 .admin-status--sold-out { background: rgba(255,80,80,0.1); color: rgba(255,80,80,0.8); }
 .admin-status--processing { background: rgba(232,201,122,0.15); color: var(--gold-deep); }
 .admin-status--shipped { background: rgba(100,160,230,0.12); color: #4A90D9; }
+.admin-status--ready { background: rgba(100,180,230,0.12); color: #3A8FD6; }
 .admin-status--delivered { background: rgba(80,180,100,0.12); color: #3DA55C; }
+.admin-status--canceled { background: rgba(255,80,80,0.1); color: rgba(255,80,80,0.8); }
 
 /* Status select in orders */
 .admin-status-select {

@@ -188,7 +188,7 @@
     position: fixed;
     inset: 0;
     background: rgba(249,245,240,0.92);
-    z-index: 499;
+    z-index: 600;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;

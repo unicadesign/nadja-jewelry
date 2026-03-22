@@ -6,6 +6,7 @@ import { initNav }          from './modules/nav.js';
 import { initCartDrawer }   from './modules/cart-drawer.js';
 import { getCart, getTotal, getCount, updateQty, removeItem, clearCart } from './modules/cart.js';
 import { supabase } from './modules/supabase.js';
+import { showAlert } from './modules/modal.js';
 
 const COMPONENTS = ['cart-drawer', 'nav', 'checkout-steps', 'footer'];
 
@@ -72,9 +73,9 @@ function renderCart() {
           <div class="checkout-item-name">${item.name}</div>
           ${optionText ? `<div class="checkout-item-option">${optionText}</div>` : ''}
           <div class="checkout-item-qty">
-            <button class="checkout-qty-btn" data-action="decrease" data-id="${item.id}">−</button>
+            <button class="qty-btn" data-action="decrease" data-id="${item.id}">−</button>
             <span class="checkout-qty-val">${item.qty}</span>
-            <button class="checkout-qty-btn" data-action="increase" data-id="${item.id}">+</button>
+            <button class="qty-btn" data-action="increase" data-id="${item.id}">+</button>
           </div>
         </div>
         <div class="checkout-item-right">
@@ -207,6 +208,42 @@ function renderConfirmation() {
   document.getElementById('checkout-total-3').textContent = `RSD ${total + shipping}`;
 }
 
+/* ── Session state ──────────────────────────── */
+let currentSession = null;
+let lastOrderId = null;
+let lastShippingEmail = null;
+let lastGuestToken = null;
+
+/* ── Auto-fill shipping from profile ───────── */
+async function autoFillShipping() {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    currentSession = session;
+    if (!session) return;
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', session.user.id)
+      .single();
+
+    if (!profile) return;
+
+    const fields = {
+      'ship-first': profile.first_name,
+      'ship-last': profile.last_name,
+      'ship-email': profile.email,
+      'ship-phone': profile.phone,
+      'ship-address': profile.address,
+    };
+
+    Object.entries(fields).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el && val) el.value = val;
+    });
+  } catch {}
+}
+
 /* ── Place order ────────────────────────────── */
 async function placeOrder() {
   const cart  = getCart();
@@ -214,16 +251,19 @@ async function placeOrder() {
   const shipping = total >= 120 ? 0 : 5;
   const f = id => document.getElementById(id)?.value || '';
 
-  // Get current user if logged in
-  const { data: { session } } = await supabase.auth.getSession();
+  lastShippingEmail = f('ship-email');
+
+  // Generate guest token for anonymous orders (used to link after signup)
+  lastGuestToken = currentSession ? null : crypto.randomUUID();
 
   const order = {
-    user_id: session?.user?.id || null,
+    user_id: currentSession?.user?.id || null,
+    guest_token: lastGuestToken,
     items: cart.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty, image: i.image, options: i.options })),
     shipping: {
       firstName: f('ship-first'),
       lastName: f('ship-last'),
-      email: f('ship-email'),
+      email: lastShippingEmail,
       phone: f('ship-phone'),
       address: f('ship-address'),
       city: f('ship-city'),
@@ -234,14 +274,25 @@ async function placeOrder() {
     status: 'processing'
   };
 
-  const { data, error } = await supabase.from('orders').insert(order).select().single();
+  let orderId;
 
-  if (error) {
-    alert('Greška pri kreiranju porudžbine: ' + error.message);
-    return;
+  if (currentSession) {
+    const { data, error } = await supabase.from('orders').insert(order).select().single();
+    if (error) {
+      showAlert('Greška pri kreiranju porudžbine: ' + error.message);
+      return;
+    }
+    orderId = data.id;
+  } else {
+    const { error } = await supabase.from('orders').insert(order);
+    if (error) {
+      showAlert('Greška pri kreiranju porudžbine: ' + error.message);
+      return;
+    }
+    orderId = Date.now().toString().slice(-6);
   }
 
-  // Clear cart
+  lastOrderId = orderId;
   clearCart();
 
   // Show success
@@ -252,7 +303,7 @@ async function placeOrder() {
 
   const successEl = document.getElementById('checkout-success');
   if (successEl) successEl.hidden = false;
-  document.getElementById('success-order-id').textContent = `#${data.id}`;
+  document.getElementById('success-order-id').textContent = `#${orderId}`;
 
   // Mark all steps completed
   document.querySelectorAll('.checkout-step-indicator').forEach(ind => {
@@ -260,6 +311,116 @@ async function placeOrder() {
     ind.classList.add('completed');
   });
   document.querySelectorAll('.step-line').forEach(l => l.classList.add('completed'));
+
+  // Send order confirmation emails (customer + owner)
+  const emailOrder = {
+    id: orderId,
+    items: order.items,
+    shipping: order.shipping,
+    total: order.total,
+    status: 'processing',
+    created_at: new Date().toISOString()
+  };
+  fetch('/api/send-email', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'new-order', order: emailOrder })
+  }).then(r => r.json()).then(data => {
+    if (!data.success) console.warn('Email error:', data);
+  }).catch(err => console.warn('Email fetch error:', err));
+
+  // Show account creation prompt only for guests
+  const accountPrompt = document.getElementById('checkout-create-account');
+  if (!currentSession && accountPrompt) {
+    accountPrompt.hidden = false;
+  }
+}
+
+/* ── Guest account creation ─────────────────── */
+function initGuestAccount() {
+  const createBtn = document.getElementById('create-guest-account');
+  const skipBtn   = document.getElementById('skip-account');
+  const pwInput   = document.getElementById('guest-password');
+  const pwError   = document.getElementById('guest-pw-error');
+  const successEl = document.getElementById('checkout-account-success');
+  const promptEl  = document.getElementById('checkout-create-account');
+
+  createBtn?.addEventListener('click', async () => {
+    const password = pwInput?.value;
+    if (!password || password.length < 8) {
+      if (pwError) pwError.textContent = 'Minimum 8 karaktera';
+      pwInput?.classList.add('error');
+      return;
+    }
+
+    pwInput?.classList.remove('error');
+    if (pwError) pwError.textContent = '';
+    createBtn.disabled = true;
+    createBtn.textContent = 'Povezujem...';
+
+    // Try login first (existing user)
+    const { error: loginErr } = await supabase.auth.signInWithPassword({
+      email: lastShippingEmail,
+      password
+    });
+
+    if (!loginErr) {
+      // Existing user — logged in successfully, link order
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user?.id && lastGuestToken) {
+        await supabase.from('orders').update({ user_id: session.user.id, guest_token: null }).eq('guest_token', lastGuestToken);
+      }
+      showAccountSuccess();
+      return;
+    }
+
+    // Check if it's wrong password for existing account
+    if (loginErr.message.includes('Invalid login')) {
+      createBtn.disabled = false;
+      createBtn.innerHTML = 'Poveži nalog <span class="btn-primary-arrow">↗</span>';
+      if (pwError) pwError.textContent = 'Pogrešna lozinka. Pokušajte ponovo.';
+      return;
+    }
+
+    // Email doesn't exist — create new account
+    const { data: signupData, error: signupErr } = await supabase.auth.signUp({
+      email: lastShippingEmail,
+      password,
+      options: {
+        data: {
+          first_name: document.getElementById('ship-first')?.value || '',
+          last_name: document.getElementById('ship-last')?.value || ''
+        }
+      }
+    });
+
+    if (signupErr) {
+      createBtn.disabled = false;
+      createBtn.innerHTML = 'Poveži nalog <span class="btn-primary-arrow">↗</span>';
+      if (pwError) pwError.textContent = signupErr.message;
+      return;
+    }
+
+    // Link order to new user
+    if (signupData?.user?.id && lastGuestToken) {
+      await supabase.from('orders').update({ user_id: signupData.user.id, guest_token: null }).eq('guest_token', lastGuestToken);
+    }
+
+    showAccountSuccess();
+  });
+
+  function showAccountSuccess() {
+    createBtn.innerHTML = 'Nalog povezan ✦';
+    createBtn.style.background = '#3DA55C';
+    createBtn.style.pointerEvents = 'none';
+    if (successEl) successEl.hidden = false;
+    pwInput.closest('.form-group').hidden = true;
+    if (skipBtn) skipBtn.hidden = true;
+  }
+
+  skipBtn?.addEventListener('click', () => {
+    if (promptEl) promptEl.hidden = true;
+  });
 }
 
 /* ── Init ───────────────────────────────────── */
@@ -275,7 +436,11 @@ async function init() {
   renderCart();
   initCartActions();
   initNavigation();
+  initGuestAccount();
   updateProgress(1);
+
+  // Auto-fill shipping if logged in (non-blocking)
+  autoFillShipping();
 }
 
 init();

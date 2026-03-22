@@ -298,6 +298,7 @@
   border: none;
   font-family: inherit;
 }
+.shop-empty-reset:hover { color: var(--ink); border-color: var(--ink); }
 
 /* ─── Responsive ─────────────────────────── */
 @media (max-width: 1100px) {

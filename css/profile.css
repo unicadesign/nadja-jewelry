@@ -245,22 +245,7 @@
   padding-top: 24px;
   border-top: 1px solid var(--hairline);
 }
-.btn-danger {
-  padding: 10px 24px;
-  background: transparent;
-  border: 1px solid rgba(255,80,80,0.3);
-  border-radius: var(--radius-pill);
-  font-family: 'DM Sans', sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  color: rgba(255,80,80,0.8);
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
-}
-.btn-danger:hover {
-  background: rgba(255,80,80,0.08);
-  border-color: rgba(255,80,80,0.5);
-}
+/* .btn-danger defined in base.css design system */
 
 /* Responsive */
 @media (max-width: 768px) {

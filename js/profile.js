@@ -5,6 +5,7 @@ import { initScrollReveal } from './modules/scroll-reveal.js';
 import { initNav }          from './modules/nav.js';
 import { initCartDrawer }   from './modules/cart-drawer.js';
 import { supabase }         from './modules/supabase.js';
+import { showAlert, showConfirm } from './modules/modal.js';
 
 const COMPONENTS = ['cart-drawer', 'nav', 'profile-main', 'footer'];
 
@@ -82,7 +83,7 @@ function initProfileSave() {
       .eq('id', currentUser.id);
 
     if (error) {
-      alert('Greška pri čuvanju: ' + error.message);
+      showAlert('Greška pri čuvanju: ' + error.message);
       return;
     }
 
@@ -166,12 +167,12 @@ function initPasswordChange() {
     const { error } = await supabase.auth.updateUser({ password: newPw.value });
 
     if (error) {
-      alert('Greška: ' + error.message);
+      showAlert('Greška: ' + error.message);
       return;
     }
 
     form.reset();
-    alert('Lozinka uspešno promenjena');
+    showAlert('Lozinka uspešno promenjena', 'success');
   });
 }
 
@@ -183,7 +184,8 @@ function initLogout() {
   });
 
   document.getElementById('delete-account')?.addEventListener('click', async () => {
-    if (!confirm('Da li ste sigurni da želite da obrišete nalog? Ova akcija je nepovratna.')) return;
+    const ok = await showConfirm('Da li ste sigurni da želite da obrišete nalog? Ova akcija je nepovratna.', { confirmText: 'Obriši nalog', danger: true });
+    if (!ok) return;
     await supabase.auth.signOut();
     window.location.href = 'index.html';
   });

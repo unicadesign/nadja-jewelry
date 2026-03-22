@@ -158,7 +158,29 @@
       <h2 class="checkout-success-title">Hvala na porudžbini!</h2>
       <p class="checkout-success-sub">Vaša porudžbina <strong id="success-order-id">#0000</strong> je primljena.</p>
       <p class="checkout-success-note">Poslaćemo vam email sa detaljima i praćenjem pošiljke.</p>
-      <a href="products.html" class="btn-primary checkout-success-btn">
+
+      <!-- Guest account creation prompt -->
+      <div class="checkout-create-account" id="checkout-create-account" hidden>
+        <div class="checkout-account-card">
+          <p class="checkout-account-prompt">Povežite porudžbinu sa nalogom</p>
+          <div class="form-group">
+            <label class="form-label" for="guest-password">Lozinka</label>
+            <input class="form-input" type="password" id="guest-password" placeholder="Unesite ili kreirajte lozinku" minlength="8" />
+            <span class="form-error" id="guest-pw-error"></span>
+          </div>
+          <button class="btn-primary checkout-account-btn" id="create-guest-account">
+            Poveži nalog
+            <span class="btn-primary-arrow">↗</span>
+          </button>
+          <div class="checkout-account-success" id="checkout-account-success" hidden>
+            <span class="checkout-account-success-icon">✦</span>
+            Nalog povezan! Možete pratiti porudžbinu u profilu.
+          </div>
+        </div>
+        <button class="btn-ghost checkout-skip-account" id="skip-account">Nastavi bez naloga →</button>
+      </div>
+
+      <a href="products.html" class="btn-primary checkout-success-btn" id="checkout-continue-btn">
         Nastavi sa kupovinom
         <span class="btn-primary-arrow">↗</span>
       </a>

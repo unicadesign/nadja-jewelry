@@ -1,7 +1,6 @@
-import { supabase } from './supabase.js';
-
 export async function initNav() {
   const nav = document.querySelector('.site-nav');
+  if (!nav) return;
 
   // Scroll behavior
   window.addEventListener('scroll', () => {
@@ -37,15 +36,17 @@ export async function initNav() {
     hamburger.addEventListener('click', () => {
       hamburger.classList.contains('is-open') ? closeMenu() : openMenu();
     });
-
-    // Close menu when clicking a link or the overlay
     navLinks.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', closeMenu);
     });
     navOverlay?.addEventListener('click', closeMenu);
   }
 
-  // Auth state
+  // Lazy auth check — deferred, not blocking paint
+  setTimeout(checkAuth, 100);
+}
+
+async function checkAuth() {
   const authLink     = document.getElementById('nav-auth-link');
   const adminLink    = document.getElementById('nav-admin-link');
   const mobileAuth   = document.getElementById('nav-mobile-auth');
@@ -53,29 +54,23 @@ export async function initNav() {
   if (!authLink) return;
 
   try {
+    const { supabase } = await import('./supabase.js');
     const { data: { session } } = await supabase.auth.getSession();
 
     if (session) {
-      if (authLink) { authLink.textContent = 'Moj profil'; authLink.href = 'profile.html'; }
-      if (mobileAuth) { mobileAuth.textContent = 'Moj profil'; mobileAuth.href = 'profile.html'; }
+      if (authLink)    { authLink.textContent = 'Moj profil'; authLink.href = 'profile.html'; }
+      if (mobileAuth)  { mobileAuth.textContent = 'Moj profil'; mobileAuth.href = 'profile.html'; }
 
-      // Check admin
-      const { data: profile, error } = await supabase
+      const { data: profile } = await supabase
         .from('profiles')
         .select('is_admin')
         .eq('id', session.user.id)
         .single();
 
-      if (error) {
-        console.warn('Nav admin check failed:', error.message);
-      }
-
-      if (profile && profile.is_admin === true) {
-        if (adminLink) adminLink.hidden = false;
+      if (profile?.is_admin === true) {
+        if (adminLink)   adminLink.hidden = false;
         if (mobileAdmin) mobileAdmin.hidden = false;
       }
     }
-  } catch (err) {
-    console.warn('Nav auth check failed:', err);
-  }
+  } catch {}
 }

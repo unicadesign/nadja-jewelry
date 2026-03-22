@@ -2,6 +2,7 @@
 import { supabase } from '../../js/modules/supabase.js';
 import { injectSpeedInsights } from '@vercel/speed-insights';
 import { inject } from '@vercel/analytics';
+import { showConfirm, showAlert, showPrompt } from '../../js/modules/modal.js';
 
 const PANELS = ['dashboard', 'products', 'orders', 'users'];
 
@@ -40,12 +41,12 @@ function getUsers()    { return cachedUsers; }
 
 async function saveProduct(product) {
   const { error } = await supabase.from('products').upsert(product, { onConflict: 'id' });
-  if (error) alert('Greška pri čuvanju: ' + error.message);
+  if (error) showAlert('Greška pri čuvanju: ' + error.message);
   await fetchProducts();
 }
 async function deleteProduct(id) {
   const { error } = await supabase.from('products').delete().eq('id', id);
-  if (error) alert('Greška pri brisanju: ' + error.message);
+  if (error) showAlert('Greška pri brisanju: ' + error.message);
   await fetchProducts();
 }
 
@@ -119,9 +120,11 @@ function getDefaultProducts() {
 const categoryMap = { ogrlice: 'Ogrlice', mindjuse: 'Minđuše', prstenje: 'Prstenje', narukvice: 'Narukvice' };
 const statusMap   = { active: 'Aktivan', draft: 'Nacrt', 'sold-out': 'Rasprodato' };
 const orderStatusMap = {
-  processing: { label: 'U obradi', class: 'admin-status--processing' },
-  shipped:    { label: 'Poslato',  class: 'admin-status--shipped' },
-  delivered:  { label: 'Isporučeno', class: 'admin-status--delivered' }
+  processing: { label: 'U obradi',      class: 'admin-status--processing' },
+  ready:      { label: 'Spremno za slanje', class: 'admin-status--ready' },
+  shipped:    { label: 'Poslato',        class: 'admin-status--shipped' },
+  delivered:  { label: 'Isporučeno',     class: 'admin-status--delivered' },
+  canceled:   { label: 'Otkazano',       class: 'admin-status--canceled' }
 };
 
 /* ── Panel switching ────────────────────────── */
@@ -421,7 +424,8 @@ function initProductActions() {
     }
 
     if (deleteBtn) {
-      if (!confirm('Da li ste sigurni da želite da obrišete ovaj proizvod?')) return;
+      const ok = await showConfirm('Da li ste sigurni da želite da obrišete ovaj proizvod?', { confirmText: 'Obriši', danger: true });
+      if (!ok) return;
       await deleteProduct(deleteBtn.dataset.delete);
       renderProducts();
       renderDashboard();
@@ -525,7 +529,7 @@ function renderOrders() {
     return;
   }
 
-  tbody.innerHTML = orders.slice().reverse().map(o => {
+  tbody.innerHTML = orders.map(o => {
     const name   = o.shipping ? `${o.shipping.firstName} ${o.shipping.lastName}` : '—';
     const items  = (o.items || []).map(i => i.name).join(', ');
     const date   = new Date(o.created_at).toLocaleDateString('sr-Latn-RS');
@@ -538,7 +542,12 @@ function renderOrders() {
       <td>RSD ${o.total}</td>
       <td><span class="admin-status ${status.class}">${status.label}</span></td>
       <td>${date}</td>
-      <td><button class="admin-btn-view" data-view-order="${o.id}">Detalji →</button></td>
+      <td>
+        <div class="admin-actions">
+          <button class="admin-btn-view" data-view-order="${o.id}">Detalji</button>
+          <button class="admin-btn-sm admin-btn-sm--danger" data-delete-order="${o.id}">Obriši</button>
+        </div>
+      </td>
     </tr>`;
   }).join('');
 }
@@ -636,41 +645,92 @@ function renderExpenses(order) {
 }
 
 function initOrderActions() {
-  // View order detail
-  document.getElementById('orders-body')?.addEventListener('click', (e) => {
+  // View order detail + delete from list
+  document.getElementById('orders-body')?.addEventListener('click', async (e) => {
+    // Check delete FIRST (more specific) before view
+    const deleteBtn = e.target.closest('[data-delete-order]');
+    if (deleteBtn) {
+      e.stopPropagation();
+      const ok = await showConfirm('Da li ste sigurni da želite da obrišete ovu porudžbinu?', { confirmText: 'Obriši', danger: true });
+      if (!ok) return;
+      await supabase.from('orders').delete().eq('id', parseInt(deleteBtn.dataset.deleteOrder));
+      await fetchOrders();
+      renderOrders();
+      renderDashboard();
+      return;
+    }
+
     const viewBtn = e.target.closest('[data-view-order]');
     if (viewBtn) {
       renderOrderDetail(parseInt(viewBtn.dataset.viewOrder));
     }
   });
 
-  // Back to list
+  // Back to list — re-render to show updated statuses
   document.getElementById('order-detail-back')?.addEventListener('click', () => {
-    showOrderList();
     currentOrderId = null;
+    renderOrders();
+    showOrderList();
   });
 
-  // Status change in detail view
+  // Delete from detail view
+  document.getElementById('order-detail-delete')?.addEventListener('click', async () => {
+    if (!currentOrderId) return;
+    const ok = await showConfirm('Da li ste sigurni da želite da obrišete ovu porudžbinu?', { confirmText: 'Obriši', danger: true });
+    if (!ok) return;
+    await supabase.from('orders').delete().eq('id', currentOrderId);
+    await fetchOrders();
+    currentOrderId = null;
+    showOrderList();
+    renderOrders();
+    renderDashboard();
+  });
+
+  // Status change in detail view — update DB + send email
   document.getElementById('order-detail-status')?.addEventListener('change', async (e) => {
     if (!currentOrderId) return;
-    await supabase.from('orders').update({ status: e.target.value }).eq('id', currentOrderId);
+    const newStatus = e.target.value;
+
+    // Capture order BEFORE refetch (avoids re-find issues)
+    const order = getOrders().find(o => o.id === currentOrderId);
+
+    await supabase.from('orders').update({ status: newStatus }).eq('id', currentOrderId);
     await fetchOrders();
+
+    // Send status email
+    if (order && ['ready', 'shipped', 'delivered', 'canceled'].includes(newStatus)) {
+      try {
+        const resp = await fetch('/api/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: newStatus, order: { ...order, status: newStatus } })
+        });
+        const data = await resp.json();
+        console.log('Email API response:', data);
+      } catch (err) {
+        console.error('Email fetch failed:', err);
+      }
+    } else {
+      console.log('Email skipped — order found:', !!order, 'status:', newStatus, 'currentOrderId:', currentOrderId);
+    }
   });
 
   // Add expense
   document.getElementById('add-expense-btn')?.addEventListener('click', async () => {
     if (!currentOrderId) return;
 
-    const name = prompt('Naziv troška:');
-    if (!name) return;
-    const amount = prompt('Iznos (RSD):');
-    if (!amount) return;
+    const result = await showPrompt([
+      { label: 'Naziv troška', placeholder: 'npr. Materijal, Dostava...', key: 'name' },
+      { label: 'Iznos (RSD)', placeholder: '0', type: 'number', key: 'amount' }
+    ], { title: 'Dodaj trošak', submitText: 'Dodaj' });
+
+    if (!result || !result.name) return;
 
     const order = getOrders().find(o => o.id === currentOrderId);
     if (!order) return;
 
     const expenses = order.expenses || [];
-    expenses.push({ name: name.trim(), amount: parseFloat(amount) || 0 });
+    expenses.push({ name: result.name.trim(), amount: parseFloat(result.amount) || 0 });
 
     await supabase.from('orders').update({ expenses }).eq('id', currentOrderId);
     await fetchOrders();
@@ -684,7 +744,8 @@ function initOrderActions() {
     const btn = e.target.closest('[data-remove-expense]');
     if (!btn || !currentOrderId) return;
 
-    if (!confirm('Ukloniti ovaj trošak?')) return;
+    const ok = await showConfirm('Ukloniti ovaj trošak?', { confirmText: 'Ukloni', danger: true });
+    if (!ok) return;
 
     const idx = parseInt(btn.dataset.removeExpense);
     const order = getOrders().find(o => o.id === currentOrderId);
